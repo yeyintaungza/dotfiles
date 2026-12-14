@@ -1,5 +1,5 @@
 -- Extra shortcuts that aren't part of the settings hotkey catalog.
--- Cmd+Enter opens Ghostty.
+-- Cmd+Enter opens a new Ghostty window.
 omniwm.keymap.set("Command+Return", function()
-    omniwm.openApp("com.mitchellh.ghostty")
-end, { label = "Open Ghostty" })
+    omniwm.launch({ "/usr/bin/osascript", "-e", 'tell application "Ghostty" to new window' })
+end, { label = "New Ghostty Window" })
