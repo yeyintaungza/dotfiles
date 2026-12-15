@@ -295,6 +295,12 @@ end, { desc = "Select Scratch Buffer" })
 ------------------------------- LSP / diagnostics -------------------------------
 
 map({ "n", "v", "x" }, "<leader>ca", vim.lsp.buf.code_action, { desc = "Code Action" })
+map("n", "K", function()
+  if #vim.lsp.get_clients { bufnr = 0 } > 0 then
+    return vim.lsp.buf.hover()
+  end
+  vim.cmd "normal! K"
+end, { desc = "Hover" })
 map("n", "<leader>cr", vim.lsp.buf.rename, { desc = "Rename symbol" })
 map("n", "<leader>cd", vim.diagnostic.open_float, { desc = "Line Diagnostics" })
 map({ "n", "x" }, "<leader>cf", function()
@@ -357,6 +363,27 @@ map("n", "]e", diagnostic_goto(true, "ERROR"), { desc = "Next Error" })
 map("n", "[e", diagnostic_goto(false, "ERROR"), { desc = "Prev Error" })
 map("n", "]w", diagnostic_goto(true, "WARN"), { desc = "Next Warning" })
 map("n", "[w", diagnostic_goto(false, "WARN"), { desc = "Prev Warning" })
+
+------------------------------- treesitter text objects -------------------------------
+
+local ts_move = function(method, query)
+  return function()
+    require("nvim-treesitter-textobjects.move")[method](query, "textobjects")
+  end
+end
+
+map({ "n", "x", "o" }, "]f", ts_move("goto_next_start", "@function.outer"), { desc = "Next Function Start" })
+map({ "n", "x", "o" }, "]F", ts_move("goto_next_end", "@function.outer"), { desc = "Next Function End" })
+map({ "n", "x", "o" }, "[f", ts_move("goto_previous_start", "@function.outer"), { desc = "Prev Function Start" })
+map({ "n", "x", "o" }, "[F", ts_move("goto_previous_end", "@function.outer"), { desc = "Prev Function End" })
+map({ "n", "x", "o" }, "]c", ts_move("goto_next_start", "@class.outer"), { desc = "Next Class Start" })
+map({ "n", "x", "o" }, "]C", ts_move("goto_next_end", "@class.outer"), { desc = "Next Class End" })
+map({ "n", "x", "o" }, "[c", ts_move("goto_previous_start", "@class.outer"), { desc = "Prev Class Start" })
+map({ "n", "x", "o" }, "[C", ts_move("goto_previous_end", "@class.outer"), { desc = "Prev Class End" })
+map({ "n", "x", "o" }, "]a", ts_move("goto_next_start", "@parameter.inner"), { desc = "Next Parameter Start" })
+map({ "n", "x", "o" }, "]A", ts_move("goto_next_end", "@parameter.inner"), { desc = "Next Parameter End" })
+map({ "n", "x", "o" }, "[a", ts_move("goto_previous_start", "@parameter.inner"), { desc = "Prev Parameter Start" })
+map({ "n", "x", "o" }, "[A", ts_move("goto_previous_end", "@parameter.inner"), { desc = "Prev Parameter End" })
 
 ------------------------------- git -------------------------------
 
@@ -628,3 +655,13 @@ end, { desc = "Treesitter Search" })
 map("c", "<c-s>", function()
   require("flash").toggle()
 end, { desc = "Toggle Flash Search" })
+
+-- treesitter incremental selection, simulated with flash (like LazyVim)
+map({ "n", "o", "x" }, "<C-Space>", function()
+  require("flash").treesitter {
+    actions = {
+      ["<C-Space>"] = "next",
+      ["<BS>"] = "prev",
+    },
+  }
+end, { desc = "Treesitter Incremental Selection" })

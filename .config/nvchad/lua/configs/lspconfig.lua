@@ -58,4 +58,15 @@ vim.lsp.config("jsonls", {
 local servers = { "lua_ls", "html", "cssls", "jsonls", "dartls", "gopls" }
 vim.lsp.enable(servers)
 
+-- The LazyVim config gets rounded hover/signature windows from noice
+-- (`lsp_doc_border`), which NvChad doesn't ship. Apply the same border here.
+local function rounded(fn)
+  return function(opts)
+    return fn(vim.tbl_extend("force", { border = "rounded" }, opts or {}))
+  end
+end
+
+vim.lsp.buf.hover = rounded(vim.lsp.buf.hover)
+vim.lsp.buf.signature_help = rounded(vim.lsp.buf.signature_help)
+
 -- read :h vim.lsp.config for changing options of lsp servers

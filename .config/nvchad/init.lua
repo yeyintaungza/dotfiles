@@ -4,6 +4,9 @@ vim.g.mapleader = " "
 -- cache compiled Lua modules between starts
 vim.loader.enable()
 
+-- make mason-installed tools (tree-sitter-cli, etc.) available on PATH
+vim.env.PATH = vim.fn.stdpath "data" .. "/mason/bin:" .. vim.env.PATH
+
 -- bootstrap lazy and all plugins
 local lazypath = vim.fn.stdpath "data" .. "/lazy/lazy.nvim"
 

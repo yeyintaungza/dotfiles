@@ -39,11 +39,14 @@ return {
   },
 
   -- parsers matching the LazyVim extras (dart, go, json)
-  -- NvChad v2.5 expects the master branch of nvim-treesitter
+  -- nvim-treesitter main is required on Neovim 0.13 (master is archived and
+  -- its query directives break on the new list-based capture format)
   {
     "nvim-treesitter/nvim-treesitter",
-    branch = "master",
+    branch = "main",
+    build = ":TSUpdate",
     config = function(_, opts)
+      local TS = require "nvim-treesitter"
       opts = opts or {}
       opts.ensure_installed = {
         "vim",
@@ -53,7 +56,6 @@ return {
         "lua",
         "bash",
         "json",
-        "jsonc",
         "yaml",
         "toml",
         "html",
@@ -65,16 +67,20 @@ return {
         "gosum",
         "dart",
       }
-      opts.incremental_selection = {
-        enable = true,
-        keymaps = {
-          init_selection = "<C-space>",
-          node_incremental = "<C-space>",
-          scope_incremental = false,
-          node_decremental = "<bs>",
-        },
-      }
-      require("nvim-treesitter.configs").setup(opts)
+
+      TS.setup(opts)
+
+      -- install anything that is missing (main branch has no ensure_installed)
+      local installed = {}
+      for _, lang in ipairs(TS.get_installed "parsers") do
+        installed[lang] = true
+      end
+      local missing = vim.tbl_filter(function(lang)
+        return not installed[lang]
+      end, opts.ensure_installed)
+      if #missing > 0 then
+        TS.install(missing, { summary = true })
+      end
     end,
   },
 
@@ -187,40 +193,15 @@ return {
     end,
   },
 
-  -- tree-sitter based move/select text objects
+  -- tree-sitter based move text objects (main branch API)
   {
     "nvim-treesitter/nvim-treesitter-textobjects",
-    branch = "master",
+    branch = "main",
     event = "VeryLazy",
     dependencies = { "nvim-treesitter/nvim-treesitter" },
     config = function()
-      require("nvim-treesitter.configs").setup {
-        textobjects = {
-          move = {
-            enable = true,
-            set_jumps = true,
-            goto_next_start = {
-              ["]f"] = "@function.outer",
-              ["]c"] = "@class.outer",
-              ["]a"] = "@parameter.inner",
-            },
-            goto_next_end = {
-              ["]F"] = "@function.outer",
-              ["]C"] = "@class.outer",
-              ["]A"] = "@parameter.inner",
-            },
-            goto_previous_start = {
-              ["[f"] = "@function.outer",
-              ["[c"] = "@class.outer",
-              ["[a"] = "@parameter.inner",
-            },
-            goto_previous_end = {
-              ["[F"] = "@function.outer",
-              ["[C"] = "@class.outer",
-              ["[A"] = "@parameter.inner",
-            },
-          },
-        },
+      require("nvim-treesitter-textobjects").setup {
+        move = { set_jumps = true },
       }
     end,
   },
