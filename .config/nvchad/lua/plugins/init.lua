@@ -33,7 +33,7 @@ return {
     event = "VeryLazy",
     dependencies = { "mason-org/mason.nvim" },
     opts = {
-      ensure_installed = { "lua_ls", "html", "cssls", "jsonls", "dartls", "gopls" },
+      ensure_installed = { "lua_ls", "html", "cssls", "jsonls", "gopls" },
       automatic_enable = false,
     },
   },
