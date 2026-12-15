@@ -21,7 +21,7 @@ o.sidescrolloff = 8
 
 ------------------------------- LazyVim defaults -------------------------------
 
-vim.g.maplocalleader = "\\"
+-- vim.g.maplocalleader is set in init.lua (before lazy loads)
 vim.g.autoformat = true
 vim.g.markdown_recommended_style = 0
 

@@ -1,5 +1,8 @@
 vim.g.base46_cache = vim.fn.stdpath "data" .. "/base46/"
 vim.g.mapleader = " "
+-- must be set before lazy loads, otherwise lazy warns about a reloaded
+-- maplocalleader when config/options runs later
+vim.g.maplocalleader = "\\"
 
 -- cache compiled Lua modules between starts
 vim.loader.enable()
