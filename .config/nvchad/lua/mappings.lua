@@ -1,0 +1,631 @@
+require "nvchad.mappings"
+
+-- LazyVim-compatible mappings.
+-- Ported from LazyVim core (lua/lazyvim/config/keymaps.lua) and from the
+-- user's LazyVim config (~/.config/nvim/lua/config/settings.lua), so muscle
+-- memory carries over between `nvim` (LazyVim) and `nv` (NvChad).
+
+local map = vim.keymap.set
+
+local function root()
+  return vim.fs.root(0, { ".git", "go.mod", "pubspec.yaml", "package.json", "pyproject.toml" })
+    or vim.fn.getcwd()
+end
+
+local function telescope(name, opts)
+  return function()
+    require("telescope.builtin")[name](opts)
+  end
+end
+
+------------------------------- general -------------------------------
+
+-- better up/down
+map({ "n", "x" }, "j", "v:count == 0 ? 'gj' : 'j'", { desc = "Down", expr = true, silent = true })
+map({ "n", "x" }, "<Down>", "v:count == 0 ? 'gj' : 'j'", { desc = "Down", expr = true, silent = true })
+map({ "n", "x" }, "k", "v:count == 0 ? 'gk' : 'k'", { desc = "Up", expr = true, silent = true })
+map({ "n", "x" }, "<Up>", "v:count == 0 ? 'gk' : 'k'", { desc = "Up", expr = true, silent = true })
+
+-- move to window using <ctrl> hjkl
+map("n", "<C-h>", "<C-w>h", { desc = "Go to Left Window", remap = true })
+map("n", "<C-j>", "<C-w>j", { desc = "Go to Lower Window", remap = true })
+map("n", "<C-k>", "<C-w>k", { desc = "Go to Upper Window", remap = true })
+
+-- clear search / redraw (LazyVim overrides <C-l> for this)
+map("n", "<C-l>", "<cmd>nohlsearch<Bar>diffupdate<Bar>normal! <C-L><CR>", { desc = "Redraw / Clear hlsearch / Diff Update" })
+
+-- resize window using <ctrl> arrow keys
+map("n", "<C-Up>", "<cmd>resize +2<cr>", { desc = "Increase Window Height" })
+map("n", "<C-Down>", "<cmd>resize -2<cr>", { desc = "Decrease Window Height" })
+map("n", "<C-Left>", "<cmd>vertical resize -2<cr>", { desc = "Decrease Window Width" })
+map("n", "<C-Right>", "<cmd>vertical resize +2<cr>", { desc = "Increase Window Width" })
+
+-- move lines
+map("n", "<A-j>", "<cmd>execute 'move .+' . v:count1<cr>==", { desc = "Move Down" })
+map("n", "<A-k>", "<cmd>execute 'move .-' . (v:count1 + 1)<cr>==", { desc = "Move Up" })
+map("i", "<A-j>", "<esc><cmd>m .+1<cr>==gi", { desc = "Move Down" })
+map("i", "<A-k>", "<esc><cmd>m .-2<cr>==gi", { desc = "Move Up" })
+map("v", "<A-j>", ":<C-u>execute \"'<,'>move '>+\" . v:count1<cr>gv=gv", { desc = "Move Down" })
+map("v", "<A-k>", ":<C-u>execute \"'<,'>move '<-\" . (v:count1 + 1)<cr>gv=gv", { desc = "Move Up" })
+
+-- clear search and stop snippet on escape
+map({ "i", "n", "s" }, "<esc>", function()
+  vim.cmd "noh"
+  return "<esc>"
+end, { expr = true, desc = "Escape and Clear hlsearch" })
+
+-- clear search, diff update and redraw
+map("n", "<leader>ur", "<cmd>nohlsearch<Bar>diffupdate<Bar>normal! <C-L><CR>", { desc = "Redraw / Clear hlsearch / Diff Update" })
+
+-- saner n / N
+map("n", "n", "'Nn'[v:searchforward].'zv'", { expr = true, desc = "Next Search Result" })
+map("x", "n", "'Nn'[v:searchforward]", { expr = true, desc = "Next Search Result" })
+map("o", "n", "'Nn'[v:searchforward]", { expr = true, desc = "Next Search Result" })
+map("n", "N", "'nN'[v:searchforward].'zv'", { expr = true, desc = "Prev Search Result" })
+map("x", "N", "'nN'[v:searchforward]", { expr = true, desc = "Prev Search Result" })
+map("o", "N", "'nN'[v:searchforward]", { expr = true, desc = "Prev Search Result" })
+
+-- add undo break-points
+map("i", ",", ",<c-g>u")
+map("i", ".", ".<c-g>u")
+map("i", ";", ";<c-g>u")
+
+-- save file (insert/visual use it for signature help, like LazyVim)
+map({ "n", "x", "s" }, "<C-s>", "<cmd>w<cr><esc>", { desc = "Save File" })
+map({ "i", "v" }, "<C-s>", vim.lsp.buf.signature_help, { desc = "Signature Help" })
+
+-- keywordprg
+map("n", "<leader>K", "<cmd>norm! K<cr>", { desc = "Keywordprg" })
+
+-- better indenting
+map("x", "<", "<gv")
+map("x", ">", ">gv")
+
+-- commenting
+map("n", "gco", "o<esc>Vcx<esc><cmd>normal gcc<cr>fxa<bs>", { desc = "Add Comment Below" })
+map("n", "gcO", "O<esc>Vcx<esc><cmd>normal gcc<cr>fxa<bs>", { desc = "Add Comment Above" })
+
+-- lazy
+map("n", "<leader>l", "<cmd>Lazy<cr>", { desc = "Lazy" })
+
+-- new file
+map("n", "<leader>fn", "<cmd>enew<cr>", { desc = "New File" })
+
+-- location list / quickfix list
+map("n", "<leader>xl", function()
+  local success, err = pcall(vim.fn.getloclist(0, { winid = 0 }).winid ~= 0 and vim.cmd.lclose or vim.cmd.lopen)
+  if not success and err then
+    vim.notify(err, vim.log.levels.ERROR)
+  end
+end, { desc = "Location List" })
+
+map("n", "<leader>xq", function()
+  local success, err = pcall(vim.fn.getqflist({ winid = 0 }).winid ~= 0 and vim.cmd.cclose or vim.cmd.copen)
+  if not success and err then
+    vim.notify(err, vim.log.levels.ERROR)
+  end
+end, { desc = "Quickfix List" })
+
+map("n", "[q", vim.cmd.cprev, { desc = "Previous Quickfix" })
+map("n", "]q", vim.cmd.cnext, { desc = "Next Quickfix" })
+
+------------------------------- user settings -------------------------------
+
+-- close either diff with q (from the LazyVim config)
+map("n", "q", function()
+  if vim.wo.diff then
+    vim.cmd "diffoff!"
+
+    -- Gitsigns diff uses a separate tab
+    if #vim.api.nvim_list_tabpages() > 1 then
+      vim.cmd "tabclose"
+    else
+      vim.cmd "only"
+    end
+  else
+    vim.cmd "q"
+  end
+end, { desc = "quit / close diff" })
+
+-- gitsigns diff: toggle directory diff
+map("n", "<leader>gd", function()
+  if vim.wo.diff then
+    vim.cmd "diffoff!"
+    vim.cmd "tabclose"
+  else
+    vim.cmd "Gitsigns diff"
+  end
+end, { desc = "Git diff the dir " })
+
+-- gitsigns diffthis: toggle current file diff
+map("n", "<leader>gD", function()
+  if vim.wo.diff then
+    vim.cmd "diffoff!"
+    vim.cmd "only"
+  else
+    vim.cmd "Gitsigns diffthis"
+  end
+end, { desc = "Git diff the current file " })
+
+-- copy relative file path
+map("n", "<leader>fy", function()
+  local rel_path = vim.fn.expand "%:."
+  vim.fn.setreg("+", rel_path)
+  vim.notify("Copied relative path: " .. rel_path)
+end, { desc = "Copy relative file path" })
+
+-- better scrolling
+map("n", "<C-d>", "<C-d>zz")
+map("n", "<C-u>", "<C-u>zz")
+map("n", "<C-f>", "<C-f>zz")
+map("n", "<C-b>", "<C-b>zz")
+
+-- scrolling in insert/visual (LazyVim does this through noice when no popup is open)
+map("i", "<C-f>", "<C-f>", { desc = "Scroll Forward" })
+map("i", "<C-b>", "<C-b>", { desc = "Scroll Backward" })
+map({ "v", "x" }, "<C-f>", "<C-f>", { desc = "Scroll Forward" })
+map({ "v", "x" }, "<C-b>", "<C-b>", { desc = "Scroll Backward" })
+
+------------------------------- find -------------------------------
+
+map("n", "<leader><space>", telescope "find_files", { desc = "Find Files (Root Dir)" })
+map("n", "<leader>ff", telescope "find_files", { desc = "Find Files (Root Dir)" })
+map("n", "<leader>fF", function()
+  require("telescope.builtin").find_files { cwd = vim.fn.getcwd() }
+end, { desc = "Find Files (cwd)" })
+map("n", "<leader>fg", telescope "git_files", { desc = "Find Files (git-files)" })
+map("n", "<leader>fw", telescope "live_grep", { desc = "Live grep" })
+map("n", "<leader>/", function()
+  require("telescope.builtin").live_grep { search_dirs = { root() } }
+end, { desc = "Grep (Root Dir)" })
+map("n", "<leader>,", telescope "buffers", { desc = "Buffers" })
+map("n", "<leader>:", telescope "command_history", { desc = "Command History" })
+map("n", "<leader>?", telescope "keymaps", { desc = "Buffer Keymaps (which-key)" })
+map("n", "<leader>E", "<cmd>NvimTreeToggle<CR>", { desc = "Explorer (cwd)" })
+map("n", "<leader>fb", telescope "buffers", { desc = "Buffers" })
+map("n", "<leader>fB", telescope("buffers", { show_all = true }), { desc = "Buffers (all)" })
+map("n", "<leader>fr", telescope "oldfiles", { desc = "Recent" })
+map("n", "<leader>fR", telescope "oldfiles", { desc = "Recent (cwd)" })
+map("n", "<leader>fh", telescope "help_tags", { desc = "Help Pages" })
+map("n", "<leader>fk", telescope "keymaps", { desc = "Keymaps" })
+map("n", "<leader>fc", telescope("find_files", { cwd = vim.fn.stdpath "config" }), { desc = "Find Config File" })
+map("n", "<leader>fe", "<cmd>NvimTreeToggle<CR>", { desc = "Explorer (root dir)" })
+map("n", "<leader>fE", "<cmd>NvimTreeToggle<CR>", { desc = "Explorer (cwd)" })
+map("n", "<leader>e", "<cmd>NvimTreeToggle<CR>", { desc = "Explorer (root dir)" })
+map("n", "<leader>fn", "<cmd>enew<CR>", { desc = "New File" })
+map("n", "<leader>fT", function()
+  require("nvchad.term").toggle { pos = "float", id = "floatTerm" }
+end, { desc = "Terminal (cwd)" })
+
+------------------------------- buffers -------------------------------
+
+map("n", "<leader>`", "<cmd>e #<cr>", { desc = "Switch to Other Buffer" })
+map("n", "<leader>bb", "<cmd>e #<cr>", { desc = "Switch to Other Buffer" })
+map("n", "<leader>bj", telescope "buffers", { desc = "Pick Buffer" })
+map("n", "<leader>bd", function()
+  vim.cmd "bdelete"
+end, { desc = "Delete Buffer" })
+map("n", "<leader>bD", "<cmd>bdelete<CR>", { desc = "Delete Buffer and Window" })
+map("n", "<leader>qq", "<cmd>qa<cr>", { desc = "Quit All" })
+
+map("n", "<S-h>", "<cmd>bprevious<cr>", { desc = "Prev Buffer" })
+map("n", "<S-l>", "<cmd>bnext<cr>", { desc = "Next Buffer" })
+map("n", "[b", "<cmd>bprevious<cr>", { desc = "Prev Buffer" })
+map("n", "]b", "<cmd>bnext<cr>", { desc = "Next Buffer" })
+-- [B / ]B (move buffer in the bufferline) needs snacks/tabufline support: not mapped
+
+local function delete_buffers(keep)
+  for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+    if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].buflisted and not keep(buf) then
+      pcall(vim.api.nvim_buf_delete, buf, { force = false })
+    end
+  end
+end
+
+map("n", "<leader>bo", function()
+  local current = vim.api.nvim_get_current_buf()
+  delete_buffers(function(buf)
+    return buf == current
+  end)
+end, { desc = "Delete Other Buffers" })
+
+map("n", "<leader>bP", function()
+  local current = vim.api.nvim_get_current_buf()
+  delete_buffers(function(buf)
+    return buf == current
+  end)
+end, { desc = "Delete Non-Pinned Buffers" })
+
+map("n", "<leader>br", function()
+  local current = vim.api.nvim_get_current_buf()
+  delete_buffers(function(buf)
+    return buf <= current
+  end)
+end, { desc = "Delete Buffers to the Right" })
+
+map("n", "<leader>bl", function()
+  local current = vim.api.nvim_get_current_buf()
+  delete_buffers(function(buf)
+    return buf >= current
+  end)
+end, { desc = "Delete Buffers to the Left" })
+
+map("n", "<leader>bi", function()
+  local visible = {}
+  for _, win in ipairs(vim.api.nvim_list_wins()) do
+    visible[vim.api.nvim_win_get_buf(win)] = true
+  end
+  delete_buffers(function(buf)
+    return visible[buf]
+  end)
+end, { desc = "Delete Invisible Buffers" })
+
+-- scratch buffer
+local scratch_buf
+map("n", "<leader>.", function()
+  if scratch_buf and vim.api.nvim_buf_is_valid(scratch_buf) then
+    for _, win in ipairs(vim.api.nvim_list_wins()) do
+      if vim.api.nvim_win_get_buf(win) == scratch_buf then
+        vim.cmd "hide"
+        return
+      end
+    end
+    vim.cmd("sbuffer " .. scratch_buf)
+  else
+    vim.cmd "enew"
+    scratch_buf = vim.api.nvim_get_current_buf()
+    vim.bo[scratch_buf].buftype = "nofile"
+    vim.bo[scratch_buf].bufhidden = "hide"
+    vim.bo[scratch_buf].swapfile = false
+    vim.bo[scratch_buf].filetype = "markdown"
+  end
+end, { desc = "Toggle Scratch Buffer" })
+
+map("n", "<leader>S", function()
+  if scratch_buf and vim.api.nvim_buf_is_valid(scratch_buf) then
+    vim.cmd("sbuffer " .. scratch_buf)
+  else
+    vim.cmd "enew"
+    scratch_buf = vim.api.nvim_get_current_buf()
+    vim.bo[scratch_buf].buftype = "nofile"
+    vim.bo[scratch_buf].bufhidden = "hide"
+    vim.bo[scratch_buf].swapfile = false
+  end
+end, { desc = "Select Scratch Buffer" })
+
+------------------------------- LSP / diagnostics -------------------------------
+
+map({ "n", "v", "x" }, "<leader>ca", vim.lsp.buf.code_action, { desc = "Code Action" })
+map("n", "<leader>cr", vim.lsp.buf.rename, { desc = "Rename symbol" })
+map("n", "<leader>cd", vim.diagnostic.open_float, { desc = "Line Diagnostics" })
+map({ "n", "x" }, "<leader>cf", function()
+  require("conform").format { async = true, lsp_fallback = true }
+end, { desc = "Format" })
+map({ "n", "x" }, "<leader>cF", function()
+  require("conform").format { async = true, lsp_fallback = true }
+end, { desc = "Format Injected Langs" })
+
+map("n", "<leader>cs", "<cmd>Trouble symbols toggle focus=false<cr>", { desc = "Symbols (Trouble)" })
+map("n", "<leader>cS", "<cmd>Trouble lsp toggle focus=false win.position=right<cr>", { desc = "LSP references/definitions/... (Trouble)" })
+map("n", "<leader>cl", "<cmd>Trouble lsp toggle focus=false win.position=right<cr>", { desc = "LSP References/Definitions/... (Trouble)" })
+map("n", "<leader>cm", "<cmd>Mason<cr>", { desc = "Mason" })
+
+map("n", "gr", "<cmd>Telescope lsp_references<CR>", { desc = "References" })
+map("n", "gI", vim.lsp.buf.implementation, { desc = "Goto Implementation" })
+map("n", "gy", vim.lsp.buf.type_definition, { desc = "Goto Type Definition" })
+map("n", "gK", vim.lsp.buf.signature_help, { desc = "Signature Help" })
+map("n", "<leader>ss", "<cmd>Telescope lsp_document_symbols<CR>", { desc = "LSP Symbols" })
+map("n", "<leader>sS", "<cmd>Telescope lsp_workspace_symbols<CR>", { desc = "LSP Workspace Symbols" })
+
+-- code lens + source action
+map({ "n", "v", "x" }, "<leader>cc", function()
+  if vim.lsp.codelens then
+    vim.lsp.codelens.run()
+  end
+end, { desc = "Run Codelens" })
+map("n", "<leader>cC", function()
+  if vim.lsp.codelens then
+    vim.lsp.codelens.refresh()
+  end
+end, { desc = "Refresh & Display Codelens" })
+map({ "n", "v", "x" }, "<leader>cA", function()
+  vim.lsp.buf.code_action {
+    context = { only = { "source" }, triggerKind = vim.lsp.protocol.CodeActionTriggerKind.Invoke },
+  }
+end, { desc = "Source Action" })
+map("n", "<leader>cR", function()
+  local old = vim.api.nvim_buf_get_name(0)
+  local new = vim.fn.input("Rename file: ", old, "file")
+  if new ~= "" and new ~= old then
+    vim.fn.rename(old, new)
+    vim.cmd "bdelete"
+    vim.cmd("edit " .. vim.fn.fnameescape(new))
+  end
+end, { desc = "Rename File" })
+
+local diagnostic_goto = function(next, severity)
+  return function()
+    vim.diagnostic.jump {
+      count = (next and 1 or -1) * vim.v.count1,
+      severity = severity and vim.diagnostic.severity[severity] or nil,
+      float = true,
+    }
+  end
+end
+map("n", "]d", diagnostic_goto(true), { desc = "Next Diagnostic" })
+map("n", "[d", diagnostic_goto(false), { desc = "Prev Diagnostic" })
+map("n", "]e", diagnostic_goto(true, "ERROR"), { desc = "Next Error" })
+map("n", "[e", diagnostic_goto(false, "ERROR"), { desc = "Prev Error" })
+map("n", "]w", diagnostic_goto(true, "WARN"), { desc = "Next Warning" })
+map("n", "[w", diagnostic_goto(false, "WARN"), { desc = "Prev Warning" })
+
+------------------------------- git -------------------------------
+
+map("n", "<leader>gg", "<cmd>LazyGit<CR>", { desc = "Lazygit (Root Dir)" })
+map("n", "<leader>gG", "<cmd>LazyGit<CR>", { desc = "Lazygit (cwd)" })
+map("n", "<leader>gL", telescope "git_commits", { desc = "Git Log (cwd)" })
+map("n", "<leader>gl", telescope "git_commits", { desc = "Git Log" })
+map("n", "<leader>gf", telescope "git_bcommits", { desc = "Git Current File History" })
+map("n", "<leader>gb", telescope "git_bcommits", { desc = "Git Blame Line" })
+map("n", "<leader>gs", "<cmd>LazyGit<CR>", { desc = "Git Status" })
+map("n", "<leader>gS", "<cmd>LazyGit<CR>", { desc = "Git Stash" })
+map("n", "<leader>ghb", function()
+  require("gitsigns").toggle_current_line_blame()
+end, { desc = "Toggle Line Blame" })
+map({ "n", "v", "x" }, "<leader>ghs", function()
+  require("gitsigns").stage_hunk()
+end, { desc = "Stage Hunk" })
+map({ "n", "v", "x" }, "<leader>ghr", function()
+  require("gitsigns").reset_hunk()
+end, { desc = "Reset Hunk" })
+map("n", "<leader>ghp", function()
+  require("gitsigns").preview_hunk()
+end, { desc = "Preview Hunk" })
+map("n", "]h", function()
+  require("gitsigns").next_hunk()
+end, { desc = "Next Hunk" })
+map("n", "[h", function()
+  require("gitsigns").prev_hunk()
+end, { desc = "Previous Hunk" })
+map("n", "]H", function()
+  require("gitsigns").nav_hunk "last"
+end, { desc = "Last Hunk" })
+map("n", "[H", function()
+  require("gitsigns").nav_hunk "first"
+end, { desc = "First Hunk" })
+map({ "o", "x" }, "ih", function()
+  require("gitsigns").select_hunk()
+end, { desc = "GitSigns Select Hunk" })
+map("n", "<leader>ghB", function()
+  require("gitsigns").blame()
+end, { desc = "Blame Buffer" })
+map("n", "<leader>ghd", function()
+  require("gitsigns").diffthis()
+end, { desc = "Diff This" })
+map("n", "<leader>ghD", function()
+  require("gitsigns").diffthis "~"
+end, { desc = "Diff This ~" })
+map("n", "<leader>ghS", function()
+  require("gitsigns").stage_buffer()
+end, { desc = "Stage Buffer" })
+map("n", "<leader>ghR", function()
+  require("gitsigns").reset_buffer()
+end, { desc = "Reset Buffer" })
+map("n", "<leader>ghu", function()
+  require("gitsigns").undo_stage_hunk()
+end, { desc = "Undo Stage Hunk" })
+map("n", "<leader>uG", function()
+  vim.cmd "Gitsigns toggle_signs"
+end, { desc = "Toggle Git Signs" })
+
+------------------------------- search (LazyVim <leader>s group) -------------------------------
+
+map("n", "<leader>s\"", telescope "registers", { desc = "Registers" })
+map("n", "<leader>s/", telescope "search_history", { desc = "Search History" })
+map(
+  "n",
+  "<leader>sB",
+  function()
+    local dirs = {}
+    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+      if vim.bo[buf].buflisted and vim.api.nvim_buf_get_name(buf) ~= "" then
+        dirs[#dirs + 1] = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(buf), ":h")
+      end
+    end
+    require("telescope.builtin").live_grep { search_dirs = dirs }
+  end,
+  { desc = "Grep Open Buffers" }
+)
+map("n", "<leader>sb", telescope "current_buffer_fuzzy_find", { desc = "Buffer Lines" })
+map("n", "<leader>sd", telescope "diagnostics", { desc = "Diagnostics" })
+map("n", "<leader>sm", telescope "marks", { desc = "Marks" })
+map("n", "<leader>st", "<cmd>TodoTelescope<cr>", { desc = "Todo" })
+map("n", "<leader>sC", telescope "commands", { desc = "Commands" })
+map("n", "<leader>sD", function()
+  require("telescope.builtin").diagnostics { bufnr = 0 }
+end, { desc = "Buffer Diagnostics" })
+map("n", "<leader>sG", function()
+  require("telescope.builtin").live_grep { search_dirs = { vim.fn.getcwd() } }
+end, { desc = "Grep (cwd)" })
+map("n", "<leader>sH", telescope "highlights", { desc = "Highlights" })
+map("n", "<leader>sM", telescope "man_pages", { desc = "Man Pages" })
+map("n", "<leader>sR", telescope "resume", { desc = "Resume" })
+map("n", "<leader>sT", "<cmd>TodoTelescope<cr>", { desc = "Todo/Fix/Fixme" })
+map("n", "<leader>sW", function()
+  require("telescope.builtin").grep_string { search_dirs = { vim.fn.getcwd() } }
+end, { desc = "Visual selection or word (cwd)" })
+map("n", "<leader>sa", function()
+  local entries = {}
+  for _, au in ipairs(vim.api.nvim_get_autocmds {}) do
+    local events = type(au.event) == "table" and table.concat(au.event, ",") or au.event
+    entries[#entries + 1] = string.format("%s  %s  %s", events, au.group_name or "", au.pattern or "")
+  end
+  local pickers = require "telescope.pickers"
+  local finders = require "telescope.finders"
+  local conf = require("telescope.config").values
+  pickers.new({}, {
+    prompt_title = "Autocmds",
+    finder = finders.new_table { results = entries },
+    sorter = conf.generic_sorter {},
+  }):find()
+end, { desc = "Autocmds" })
+map("n", "<leader>sc", telescope "command_history", { desc = "Command History" })
+map("n", "<leader>sg", function()
+  require("telescope.builtin").live_grep { search_dirs = { root() } }
+end, { desc = "Grep (Root Dir)" })
+map("n", "<leader>sh", telescope "help_tags", { desc = "Help Pages" })
+map("n", "<leader>si", telescope "symbols", { desc = "Icons" })
+map("n", "<leader>sj", telescope "jumplist", { desc = "Jumps" })
+map("n", "<leader>sk", telescope "keymaps", { desc = "Keymaps" })
+map("n", "<leader>sl", telescope "loclist", { desc = "Location List" })
+map("n", "<leader>sp", telescope("find_files", { cwd = vim.fn.stdpath "config" }), { desc = "Search for Plugin Spec" })
+map("n", "<leader>sq", telescope "quickfix", { desc = "Quickfix List" })
+map("n", "<leader>sr", function()
+  require("grug-far").open { prefills = { search = vim.fn.expand "<cword>" } }
+end, { desc = "Search and Replace" })
+map("n", "<leader>su", "<cmd>UndotreeToggle<cr>", { desc = "Undotree" })
+map("n", "<leader>sw", function()
+  require("telescope.builtin").grep_string { search_dirs = { root() } }
+end, { desc = "Visual selection or word (Root Dir)" })
+map("n", "<leader>s.", telescope "oldfiles", { desc = "Recent files" })
+
+-- visual mode variants
+map("v", "<leader>sw", function()
+  require("telescope.builtin").grep_string { search_dirs = { root() } }
+end, { desc = "Visual selection or word (Root Dir)" })
+map("v", "<leader>sW", function()
+  require("telescope.builtin").grep_string { search_dirs = { vim.fn.getcwd() } }
+end, { desc = "Visual selection or word (cwd)" })
+map("v", "<leader>sr", function()
+  require("grug-far").with_visual_selection()
+end, { desc = "Search and Replace" })
+
+------------------------------- quickfix/trouble -------------------------------
+
+map("n", "<leader>xx", "<cmd>Trouble diagnostics toggle<cr>", { desc = "Diagnostics (Trouble)" })
+map("n", "<leader>xX", "<cmd>Trouble diagnostics toggle filter.buf=0<cr>", { desc = "Buffer Diagnostics (Trouble)" })
+map("n", "<leader>xL", "<cmd>Trouble loclist toggle<cr>", { desc = "Location List (Trouble)" })
+map("n", "<leader>xQ", "<cmd>Trouble qflist toggle<cr>", { desc = "Quickfix List (Trouble)" })
+map("n", "<leader>xt", "<cmd>TodoTrouble<cr>", { desc = "Todo (Trouble)" })
+map("n", "<leader>xT", "<cmd>TodoTrouble<cr>", { desc = "Todo/Fix/Fixme (Trouble)" })
+
+map("n", "]t", function()
+  require("todo-comments").jump_next()
+end, { desc = "Next Todo Comment" })
+map("n", "[t", function()
+  require("todo-comments").jump_prev()
+end, { desc = "Previous Todo Comment" })
+
+------------------------------- sessions -------------------------------
+
+map("n", "<leader>qs", function()
+  require("persistence").load()
+end, { desc = "Restore Session" })
+map("n", "<leader>qS", function()
+  require("persistence").select()
+end, { desc = "Select Session" })
+map("n", "<leader>ql", function()
+  require("persistence").load { last = true }
+end, { desc = "Restore Last Session" })
+map("n", "<leader>qd", function()
+  require("persistence").stop()
+end, { desc = "Don't Save Current Session" })
+
+------------------------------- toggles -------------------------------
+
+map("n", "<leader>us", function()
+  vim.opt.spell = not vim.opt.spell:get()
+end, { desc = "Toggle Spelling" })
+map("n", "<leader>uw", function()
+  vim.opt.wrap = not vim.opt.wrap:get()
+end, { desc = "Toggle Wrap" })
+map("n", "<leader>uf", function()
+  vim.g.autoformat = not vim.g.autoformat
+end, { desc = "Toggle Autoformat (Global)" })
+map("n", "<leader>uF", function()
+  local current = vim.b.autoformat
+  if current == nil then
+    current = vim.g.autoformat
+  end
+  vim.b.autoformat = not current
+end, { desc = "Toggle Autoformat (Buffer)" })
+map("n", "<leader>uL", function()
+  vim.opt.relativenumber = not vim.opt.relativenumber:get()
+end, { desc = "Toggle Relative Number" })
+map("n", "<leader>ul", function()
+  vim.opt.number = not vim.opt.number:get()
+end, { desc = "Toggle Line Numbers" })
+map("n", "<leader>ud", function()
+  if vim.diagnostic.is_enabled() then
+    vim.diagnostic.enable(false)
+  else
+    vim.diagnostic.enable(true)
+  end
+end, { desc = "Toggle Diagnostics" })
+map("n", "<leader>uc", function()
+  vim.opt.conceallevel = vim.o.conceallevel > 0 and 0 or 2
+end, { desc = "Toggle Conceal Level" })
+map("n", "<leader>uA", function()
+  vim.opt.showtabline = vim.o.showtabline > 0 and 0 or 2
+end, { desc = "Toggle Tabline" })
+map("n", "<leader>ub", function()
+  vim.opt.background = vim.o.background == "dark" and "light" or "dark"
+end, { desc = "Toggle Dark Background" })
+map("n", "<leader>uh", function()
+  local enabled = vim.lsp.inlay_hint.is_enabled and vim.lsp.inlay_hint.is_enabled() or false
+  vim.lsp.inlay_hint.enable(not enabled)
+end, { desc = "Toggle Inlay Hints" })
+map("n", "<leader>ui", vim.show_pos, { desc = "Inspect Pos" })
+map("n", "<leader>uI", function()
+  vim.treesitter.inspect_tree()
+  vim.api.nvim_input "I"
+end, { desc = "Inspect Tree" })
+map("n", "<leader>uC", telescope "colorscheme", { desc = "Colorschemes" })
+
+-- NvChad defaults that conflict with LazyVim muscle memory
+map("n", "<leader>n", "<cmd>messages<cr>", { desc = "Notification History" })
+
+------------------------------- terminal -------------------------------
+
+map({ "n", "t" }, "<leader>ft", function()
+  require("nvchad.term").toggle { pos = "float", id = "floatTerm" }
+end, { desc = "Terminal (Root Dir)" })
+
+map({ "n", "t" }, "<C-/>", function()
+  require("nvchad.term").toggle { pos = "float", id = "floatTerm" }
+end, { desc = "Terminal (Root Dir)" })
+map({ "n", "t" }, "<C-_>", function()
+  require("nvchad.term").toggle { pos = "float", id = "floatTerm" }
+end, { desc = "which_key_ignore" })
+
+------------------------------- windows / tabs -------------------------------
+
+map("n", "<leader>-", "<C-W>s", { desc = "Split Window Below", remap = true })
+map("n", "<leader>|", "<C-W>v", { desc = "Split Window Right", remap = true })
+map("n", "<leader>wd", "<C-W>c", { desc = "Delete Window", remap = true })
+
+map("n", "<leader><tab>l", "<cmd>tablast<cr>", { desc = "Last Tab" })
+map("n", "<leader><tab>o", "<cmd>tabonly<cr>", { desc = "Close Other Tabs" })
+map("n", "<leader><tab>f", "<cmd>tabfirst<cr>", { desc = "First Tab" })
+map("n", "<leader><tab><tab>", "<cmd>tabnew<cr>", { desc = "New Tab" })
+map("n", "<leader><tab>]", "<cmd>tabnext<cr>", { desc = "Next Tab" })
+map("n", "<leader><tab>d", "<cmd>tabclose<cr>", { desc = "Close Tab" })
+map("n", "<leader><tab>[", "<cmd>tabprevious<cr>", { desc = "Previous Tab" })
+
+------------------------------- flash.nvim -------------------------------
+
+map({ "n", "x", "o" }, "s", function()
+  require("flash").jump()
+end, { desc = "Flash" })
+map({ "n", "x", "o" }, "S", function()
+  require("flash").treesitter()
+end, { desc = "Flash Treesitter" })
+map("o", "r", function()
+  require("flash").remote()
+end, { desc = "Remote Flash" })
+map({ "o", "x" }, "R", function()
+  require("flash").treesitter_search()
+end, { desc = "Treesitter Search" })
+map("c", "<c-s>", function()
+  require("flash").toggle()
+end, { desc = "Toggle Flash Search" })
