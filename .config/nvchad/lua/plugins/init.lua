@@ -8,16 +8,18 @@ return {
 
   {
     "neovim/nvim-lspconfig",
+    -- must be on the rtp before the first FileType, otherwise vim.lsp.enable
+    -- misses the initial buffer and no server attaches
     lazy = false,
     config = function()
       require "configs.lspconfig"
     end,
   },
 
-  -- extra formatters (mason is bundled with NvChad)
+  -- extra formatters / LSP servers (mason is bundled with NvChad)
   {
     "WhoIsSethDaniel/mason-tool-installer.nvim",
-    lazy = false,
+    event = "VeryLazy",
     dependencies = { "mason-org/mason.nvim" },
     opts = {
       ensure_installed = { "stylua", "gofumpt", "goimports", "prettier" },
@@ -28,7 +30,7 @@ return {
   -- language servers matching the LazyVim extras
   {
     "mason-org/mason-lspconfig.nvim",
-    lazy = false,
+    event = "VeryLazy",
     dependencies = { "mason-org/mason.nvim" },
     opts = {
       ensure_installed = { "lua_ls", "html", "cssls", "jsonls", "dartls", "gopls" },
@@ -46,6 +48,8 @@ return {
       opts.ensure_installed = {
         "vim",
         "vimdoc",
+        "luadoc",
+        "printf",
         "lua",
         "bash",
         "json",
@@ -101,7 +105,7 @@ return {
   -- flutter/dart tooling (same as the LazyVim config)
   {
     "nvim-flutter/flutter-tools.nvim",
-    lazy = false,
+    ft = { "dart" },
     dependencies = {
       "nvim-lua/plenary.nvim",
       "stevearc/dressing.nvim", -- optional for vim.ui.select
@@ -112,32 +116,32 @@ return {
   -- LazyVim core plugins, so the keybindings behave the same
   {
     "folke/flash.nvim",
-    lazy = false,
+    event = "VeryLazy",
     opts = {},
   },
 
   {
     "folke/trouble.nvim",
-    lazy = false,
+    event = "VeryLazy",
     opts = {},
   },
 
   {
     "folke/todo-comments.nvim",
-    lazy = false,
+    event = "VeryLazy",
     dependencies = { "nvim-lua/plenary.nvim" },
     opts = {},
   },
 
   {
     "folke/persistence.nvim",
-    lazy = false,
+    event = "VeryLazy",
     opts = {},
   },
 
   {
     "MagicDuck/grug-far.nvim",
-    lazy = false,
+    event = "VeryLazy",
     dependencies = { "nvim-lua/plenary.nvim" },
     opts = {},
   },

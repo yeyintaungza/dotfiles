@@ -2,6 +2,9 @@ return {
   defaults = { lazy = true },
   install = { colorscheme = { "nvchad" } },
 
+  -- not using luarocks
+  rocks = { enabled = false },
+
   ui = {
     icons = {
       ft = "",

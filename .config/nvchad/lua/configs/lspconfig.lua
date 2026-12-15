@@ -58,13 +58,4 @@ vim.lsp.config("jsonls", {
 local servers = { "lua_ls", "html", "cssls", "jsonls", "dartls", "gopls" }
 vim.lsp.enable(servers)
 
--- keep the diagnostics style used in the LazyVim config
-vim.diagnostic.config({
-  virtual_text = false,
-  virtual_lines = false,
-  signs = false,
-  underline = true,
-  update_in_insert = false,
-})
-
 -- read :h vim.lsp.config for changing options of lsp servers

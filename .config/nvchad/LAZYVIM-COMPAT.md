@@ -7,6 +7,16 @@ from `~/.config/nvim/lua/config/settings.lua` are ported.
 Coverage: 251/272 LazyVim mappings (92.3%). Everything below is missing only
 because NvChad does not use the same plugin stack.
 
+## Performance
+
+- `vim.loader.enable()` — compiled-Lua cache, startup ≈31 ms (LazyVim ≈70 ms)
+- Optional plugins lazy-load on `VeryLazy`: flash, trouble, todo-comments,
+  persistence, grug-far, mason-tool-installer, mason-lspconfig, mini.ai,
+  ts-comments
+- `flutter-tools` loads on the `dart` filetype, `conform` on `BufWritePre`
+- `nvim-lspconfig` stays eager on purpose: `vim.lsp.enable()` has to run before
+  the first `FileType` or the initial buffer never gets an LSP client
+
 ## Same behaviour (ported)
 
 - `<leader>gd` / `<leader>gD` / `q` — gitsigns diff toggles + close diff

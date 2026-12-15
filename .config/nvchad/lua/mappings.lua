@@ -192,7 +192,6 @@ map("n", "<leader>fc", telescope("find_files", { cwd = vim.fn.stdpath "config" }
 map("n", "<leader>fe", "<cmd>NvimTreeToggle<CR>", { desc = "Explorer (root dir)" })
 map("n", "<leader>fE", "<cmd>NvimTreeToggle<CR>", { desc = "Explorer (cwd)" })
 map("n", "<leader>e", "<cmd>NvimTreeToggle<CR>", { desc = "Explorer (root dir)" })
-map("n", "<leader>fn", "<cmd>enew<CR>", { desc = "New File" })
 map("n", "<leader>fT", function()
   require("nvchad.term").toggle { pos = "float", id = "floatTerm" }
 end, { desc = "Terminal (cwd)" })
