@@ -36,6 +36,7 @@ because NvChad does not use the same plugin stack.
 - LSP code actions/lens (`<leader>ca`, `<leader>cc`, `<leader>cC`, `<leader>cA`, `<leader>cR`)
 - gitsigns extras (`<leader>ghB/d/D/S/R/u`, `]H`, `[H`, `ih`, `<leader>uG`)
 - file explorer toggled with `<leader>e`, `<leader>fe`, `<leader>fE` (right side, like the LazyVim snacks explorer)
+- floating terminal (`<leader>ft`, `<leader>fT`, `<C-/>`) is a 90% x 90% borderless float, same size as the LazyVim snacks terminal
 
 ## Not mapped (needs plugins NvChad does not use)
 

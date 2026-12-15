@@ -24,4 +24,15 @@ M.ui = {
   },
 }
 
+-- floating terminal: 90% x 90% centered, borderless (same as the LazyVim float)
+M.term = {
+  float = {
+    width = 0.9,
+    height = 0.9,
+    row = 0.05,
+    col = 0.05,
+    border = "none",
+  },
+}
+
 return M
