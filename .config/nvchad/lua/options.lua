@@ -1,5 +1,8 @@
 require "nvchad.options"
 
+-- dashboard buttons/actions (Snacks pickers instead of Telescope)
+require "configs.nvdash"
+
 -- Options ported from the LazyVim setup (~/.config/nvim/lua/config/settings.lua)
 -- plus the LazyVim defaults (lazyvim/config/options.lua).
 

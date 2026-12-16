@@ -30,7 +30,9 @@ lock entries were removed. NvChad's theme switcher (`<leader>th`) is its own UI
 - all pickers via Snacks: `<leader><space>`, `<leader>ff/fF/fg/fw/fr/fR/fb/fB/fc/fh/fk/fo/fz/fa/fp`
   (including projects), `<leader>sf` search group, `<leader>,`, `<leader>:`,
   `<leader>?`, `<leader>n` notification history, `<leader>uC` colorschemes,
-  git/grep/LSP/diagnostics/todo/registers/marks/undo/help/icons sources
+  git/grep/LSP/diagnostics/todo/registers/marks/undo/help/icons sources; the
+  nvdash dashboard buttons (`ff/fo/fw/fp/th/ch`) use the same Snacks pickers
+  and NvChad theme/cheatsheet commands
 - git pickers: `gi/gI/gp/gP` GitHub issues/PRs, `gb/gf/gL/gl/gS/gs/gt`,
   `<leader>gB` browse open, `<leader>gY` copy URL
 - buffers: `bb`/`b`` switch, `bj` picker, `bd`/`bD` delete buffer,
