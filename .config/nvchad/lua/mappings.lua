@@ -24,6 +24,12 @@ local function pick(name, opts)
   end
 end
 
+local function toggle(id)
+  return function()
+    require("snacks").toggle[id]():toggle()
+  end
+end
+
 local function pick_todo(opts)
   return function()
     local snacks = require "snacks"
@@ -224,7 +230,7 @@ map("n", "<leader>`", "<cmd>e #<cr>", { desc = "Switch to Other Buffer" })
 map("n", "<leader>bb", "<cmd>e #<cr>", { desc = "Switch to Other Buffer" })
 map("n", "<leader>bj", pick("buffers"), { desc = "Pick Buffer" })
 map("n", "<leader>bd", function()
-  vim.cmd "bdelete"
+  require("snacks").bufdelete()
 end, { desc = "Delete Buffer" })
 map("n", "<leader>bD", "<cmd>bdelete<CR>", { desc = "Delete Buffer and Window" })
 map("n", "<leader>qq", "<cmd>qa<cr>", { desc = "Quit All" })
@@ -233,41 +239,91 @@ map("n", "<S-h>", "<cmd>bprevious<cr>", { desc = "Prev Buffer" })
 map("n", "<S-l>", "<cmd>bnext<cr>", { desc = "Next Buffer" })
 map("n", "[b", "<cmd>bprevious<cr>", { desc = "Prev Buffer" })
 map("n", "]b", "<cmd>bnext<cr>", { desc = "Next Buffer" })
--- [B / ]B (move buffer in the bufferline) needs snacks/tabufline support: not mapped
+map("n", "[B", function()
+  require("nvchad.tabufline").move_buf(-1)
+end, { desc = "Move buffer prev" })
+map("n", "]B", function()
+  require("nvchad.tabufline").move_buf(1)
+end, { desc = "Move buffer next" })
 
-local function delete_buffers(keep)
+local function delete_buffers(should_delete)
   for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-    if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].buflisted and not keep(buf) then
+    if vim.bo[buf].buflisted and should_delete(buf) then
       pcall(vim.api.nvim_buf_delete, buf, { force = false })
     end
   end
 end
 
+local function tab_buffers()
+  local bufs = {}
+  for _, buf in ipairs(vim.t.bufs or {}) do
+    if vim.api.nvim_buf_is_valid(buf) and vim.bo[buf].buflisted then
+      bufs[#bufs + 1] = buf
+    end
+  end
+  if #bufs == 0 then
+    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+      if vim.bo[buf].buflisted then
+        bufs[#bufs + 1] = buf
+      end
+    end
+  end
+  return bufs
+end
+
+local function buffers_in_direction(direction)
+  local current = vim.api.nvim_get_current_buf()
+  local bufs = tab_buffers()
+  local index
+  for i, buf in ipairs(bufs) do
+    if buf == current then
+      index = i
+      break
+    end
+  end
+  local targets = {}
+  if index then
+    for i, buf in ipairs(bufs) do
+      if (direction == "left" and i < index) or (direction == "right" and i > index) then
+        targets[buf] = true
+      end
+    end
+  end
+  return targets
+end
+
+map("n", "<leader>bp", function()
+  local buf = vim.api.nvim_get_current_buf()
+  local pinned = not vim.b[buf].nvchad_pinned
+  vim.b[buf].nvchad_pinned = pinned or nil
+  vim.notify(pinned and "Pinned buffer" or "Unpinned buffer")
+end, { desc = "Toggle Pin" })
+
 map("n", "<leader>bo", function()
   local current = vim.api.nvim_get_current_buf()
   delete_buffers(function(buf)
-    return buf == current
+    return buf ~= current
   end)
 end, { desc = "Delete Other Buffers" })
 
 map("n", "<leader>bP", function()
   local current = vim.api.nvim_get_current_buf()
   delete_buffers(function(buf)
-    return buf == current
+    return buf ~= current and not vim.b[buf].nvchad_pinned
   end)
 end, { desc = "Delete Non-Pinned Buffers" })
 
 map("n", "<leader>br", function()
-  local current = vim.api.nvim_get_current_buf()
+  local targets = buffers_in_direction "right"
   delete_buffers(function(buf)
-    return buf <= current
+    return targets[buf]
   end)
 end, { desc = "Delete Buffers to the Right" })
 
 map("n", "<leader>bl", function()
-  local current = vim.api.nvim_get_current_buf()
+  local targets = buffers_in_direction "left"
   delete_buffers(function(buf)
-    return buf >= current
+    return targets[buf]
   end)
 end, { desc = "Delete Buffers to the Left" })
 
@@ -277,7 +333,7 @@ map("n", "<leader>bi", function()
     visible[vim.api.nvim_win_get_buf(win)] = true
   end
   delete_buffers(function(buf)
-    return visible[buf]
+    return not visible[buf]
   end)
 end, { desc = "Delete Invisible Buffers" })
 
@@ -334,14 +390,35 @@ end, { desc = "Format Injected Langs" })
 
 map("n", "<leader>cs", "<cmd>Trouble symbols toggle focus=false<cr>", { desc = "Symbols (Trouble)" })
 map("n", "<leader>cS", "<cmd>Trouble lsp toggle focus=false win.position=right<cr>", { desc = "LSP references/definitions/... (Trouble)" })
-map("n", "<leader>cl", "<cmd>Trouble lsp toggle focus=false win.position=right<cr>", { desc = "LSP References/Definitions/... (Trouble)" })
+map("n", "<leader>cl", pick("lsp_config"), { desc = "Lsp Info" })
 map("n", "<leader>cm", "<cmd>Mason<cr>", { desc = "Mason" })
+map("n", "<leader>co", function()
+  vim.lsp.buf.code_action {
+    context = { only = { "source.organizeImports" }, triggerKind = vim.lsp.protocol.CodeActionTriggerKind.Invoke },
+    apply = true,
+  }
+end, { desc = "Organize Imports" })
 
 map("n", "gr", pick("lsp_references"), { desc = "References" })
 map("n", "gI", pick("lsp_implementations"), { desc = "Goto Implementation" })
 map("n", "gy", pick("lsp_type_definitions"), { desc = "Goto Type Definition" })
 map("n", "gai", pick("lsp_incoming_calls"), { desc = "Calls Incoming" })
 map("n", "gao", pick("lsp_outgoing_calls"), { desc = "Calls Outgoing" })
+
+local function words_jump(direction, cycle)
+  return function()
+    local snacks = require "snacks"
+    if snacks.words.is_enabled() then
+      snacks.words.jump(direction * vim.v.count1, cycle)
+    elseif not cycle then
+      vim.cmd("normal! " .. vim.v.count1 .. (direction > 0 and "]]" or "[["))
+    end
+  end
+end
+map("n", "]]", words_jump(1), { desc = "Next Reference" })
+map("n", "[[", words_jump(-1), { desc = "Prev Reference" })
+map("n", "<a-n>", words_jump(1, true), { desc = "Next Reference" })
+map("n", "<a-p>", words_jump(-1, true), { desc = "Prev Reference" })
 map("n", "gK", vim.lsp.buf.signature_help, { desc = "Signature Help" })
 map("n", "<leader>ss", pick("lsp_symbols"), { desc = "LSP Symbols" })
 map("n", "<leader>sS", pick("lsp_workspace_symbols"), { desc = "LSP Workspace Symbols" })
@@ -420,6 +497,21 @@ map("n", "<leader>gb", pick("git_log_line"), { desc = "Git Blame Line" })
 map("n", "<leader>gs", pick("git_status"), { desc = "Git Status" })
 map("n", "<leader>gt", pick("git_status"), { desc = "Git Status" })
 map("n", "<leader>gS", pick("git_stash"), { desc = "Git Stash" })
+map("n", "<leader>gi", pick("gh_issue"), { desc = "GitHub Issues (open)" })
+map("n", "<leader>gI", pick("gh_issue", { state = "all" }), { desc = "GitHub Issues (all)" })
+map("n", "<leader>gp", pick("gh_pr"), { desc = "GitHub Pull Requests (open)" })
+map("n", "<leader>gP", pick("gh_pr", { state = "all" }), { desc = "GitHub Pull Requests (all)" })
+map({ "n", "x" }, "<leader>gB", function()
+  require("snacks").gitbrowse()
+end, { desc = "Git Browse (open)" })
+map({ "n", "x" }, "<leader>gY", function()
+  require("snacks").gitbrowse {
+    open = function(url)
+      vim.fn.setreg("+", url)
+    end,
+    notify = false,
+  }
+end, { desc = "Git Browse (copy)" })
 map("n", "<leader>ghb", function()
   require("gitsigns").toggle_current_line_blame()
 end, { desc = "Toggle Line Blame" })
@@ -600,9 +692,43 @@ map("n", "<leader>uI", function()
   vim.api.nvim_input "I"
 end, { desc = "Inspect Tree" })
 map("n", "<leader>uC", pick("colorschemes"), { desc = "Colorschemes" })
+map("n", "<leader>uT", toggle "treesitter", { desc = "Toggle Treesitter Highlight" })
+map("n", "<leader>uD", toggle "dim", { desc = "Toggle Dimming" })
+map("n", "<leader>ua", toggle "animate", { desc = "Toggle Animations" })
+map("n", "<leader>uS", toggle "scroll", { desc = "Toggle Smooth Scroll" })
+map("n", "<leader>ug", function()
+  local ok, ibl = pcall(require, "ibl")
+  if not ok then
+    require("snacks").toggle.indent():toggle()
+    return
+  end
+  local enabled = not require("ibl.config").get_config(0).enabled
+  ibl.update { enabled = enabled }
+  vim.notify("Indent guides " .. (enabled and "enabled" or "disabled"))
+end, { desc = "Toggle Indent Guides" })
+map("n", "<leader>uZ", toggle "zoom", { desc = "Toggle Zoom Mode" })
+map("n", "<leader>uz", toggle "zen", { desc = "Toggle Zen Mode" })
+map("n", "<leader>wm", toggle "zoom", { desc = "Toggle Zoom Mode" })
 
--- NvChad defaults that conflict with LazyVim muscle memory
-map("n", "<leader>n", "<cmd>messages<cr>", { desc = "Notification History" })
+-- profiler
+map("n", "<leader>dps", function()
+  require("snacks").profiler.scratch()
+end, { desc = "Profiler Scratch Buffer" })
+map("n", "<leader>dpp", toggle "profiler", { desc = "Toggle Profiler" })
+map("n", "<leader>dph", toggle "profiler_highlights", { desc = "Toggle Profiler Highlights" })
+
+-- notifications
+map("n", "<leader>n", function()
+  local snacks = require "snacks"
+  if snacks.config.picker and snacks.config.picker.enabled then
+    snacks.picker.notifications()
+  else
+    snacks.notifier.show_history()
+  end
+end, { desc = "Notification History" })
+map("n", "<leader>un", function()
+  require("snacks").notifier.hide()
+end, { desc = "Dismiss All Notifications" })
 
 ------------------------------- terminal -------------------------------
 
@@ -622,6 +748,19 @@ end, { desc = "which_key_ignore" })
 map("n", "<leader>-", "<C-W>s", { desc = "Split Window Below", remap = true })
 map("n", "<leader>|", "<C-W>v", { desc = "Split Window Right", remap = true })
 map("n", "<leader>wd", "<C-W>c", { desc = "Delete Window", remap = true })
+map("n", "<C-w><Space>", function()
+  local wk = require "which-key"
+  local function show()
+    wk.show { keys = "<c-w>", loop = true }
+  end
+  -- which-key loads lazily, so on first use its config is not ready until the
+  -- next event-loop tick (same tick as the lazy plugin load)
+  if require("which-key.config").loaded then
+    show()
+  else
+    vim.schedule(show)
+  end
+end, { desc = "Window Hydra Mode (which-key)" })
 
 map("n", "<leader><tab>l", "<cmd>tablast<cr>", { desc = "Last Tab" })
 map("n", "<leader><tab>o", "<cmd>tabonly<cr>", { desc = "Close Other Tabs" })

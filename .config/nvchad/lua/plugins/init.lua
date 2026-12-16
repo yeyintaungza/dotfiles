@@ -119,10 +119,10 @@ return {
     config = true,
   },
 
-  -- fuzzy picker matching LazyVim's snacks.picker setup
+  -- fuzzy picker and ui extras matching LazyVim's snacks.nvim setup
   {
     "folke/snacks.nvim",
-    lazy = true,
+    lazy = false,
     opts = {
       picker = {
         enabled = true,
@@ -132,7 +132,35 @@ return {
           },
         },
       },
+      notifier = { enabled = true },
+      profiler = { enabled = true },
+      scroll = { enabled = true },
+      words = { enabled = true },
+      zen = {
+        -- same zen settings as the LazyVim config (~/.config/nvim/lua/plugins/customs.lua)
+        toggles = {
+          dim = false,
+          git_signs = false,
+          mini_diff_signs = false,
+        },
+        show = {
+          statusline = true,
+          tabline = true,
+        },
+        win = {
+          backdrop = {
+            transparent = false,
+            blend = 99,
+          },
+        },
+      },
     },
+  },
+
+  -- pickers are provided by snacks.nvim; NvChad's theme picker is its own UI
+  {
+    "nvim-telescope/telescope.nvim",
+    enabled = false,
   },
 
   -- LazyVim core plugins, so the keybindings behave the same
@@ -166,16 +194,6 @@ return {
     event = "VeryLazy",
     dependencies = { "nvim-lua/plenary.nvim" },
     opts = {},
-  },
-
-  -- icons picker (<leader>si) + undotree (<leader>su)
-  {
-    "nvim-telescope/telescope-symbols.nvim",
-    dependencies = { "nvim-telescope/telescope.nvim" },
-  },
-  {
-    "mbbill/undotree",
-    cmd = { "UndotreeToggle", "UndotreeShow", "UndotreeHide", "UndotreeFocus" },
   },
 
   -- LazyVim core plugins that are still missing
