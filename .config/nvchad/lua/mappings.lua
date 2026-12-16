@@ -12,9 +12,28 @@ local function root()
     or vim.fn.getcwd()
 end
 
-local function telescope(name, opts)
+local function pick(name, opts)
   return function()
-    require("telescope.builtin")[name](opts)
+    local o = type(opts) == "function" and opts() or opts
+    require("snacks").picker[name](o and vim.deepcopy(o) or nil)
+  end
+end
+
+local function pick_todo(opts)
+  return function()
+    local snacks = require "snacks"
+    snacks.picker.config.setup()
+    require "todo-comments"
+    -- todo-comments defers setup during startup; wait for it before opening
+    if not require("todo-comments.config").loaded then
+      vim.wait(100, function()
+        return require("todo-comments.config").loaded
+      end)
+    end
+    if not snacks.picker.sources.todo_comments then
+      snacks.picker.sources.todo_comments = require("todo-comments.snacks").source
+    end
+    snacks.picker.todo_comments(opts and vim.deepcopy(opts) or nil)
   end
 end
 
@@ -166,27 +185,27 @@ map({ "v", "x" }, "<C-b>", "<C-b>", { desc = "Scroll Backward" })
 
 ------------------------------- find -------------------------------
 
-map("n", "<leader><space>", telescope "find_files", { desc = "Find Files (Root Dir)" })
-map("n", "<leader>ff", telescope "find_files", { desc = "Find Files (Root Dir)" })
-map("n", "<leader>fF", function()
-  require("telescope.builtin").find_files { cwd = vim.fn.getcwd() }
-end, { desc = "Find Files (cwd)" })
-map("n", "<leader>fg", telescope "git_files", { desc = "Find Files (git-files)" })
-map("n", "<leader>fw", telescope "live_grep", { desc = "Live grep" })
-map("n", "<leader>/", function()
-  require("telescope.builtin").live_grep { search_dirs = { root() } }
-end, { desc = "Grep (Root Dir)" })
-map("n", "<leader>,", telescope "buffers", { desc = "Buffers" })
-map("n", "<leader>:", telescope "command_history", { desc = "Command History" })
-map("n", "<leader>?", telescope "keymaps", { desc = "Buffer Keymaps (which-key)" })
+map("n", "<leader><space>", pick("files", function() return { cwd = root() } end), { desc = "Find Files (Root Dir)" })
+map("n", "<leader>ff", pick("files", function() return { cwd = root() } end), { desc = "Find Files (Root Dir)" })
+map("n", "<leader>fF", pick("files", function() return { cwd = vim.fn.getcwd() } end), { desc = "Find Files (cwd)" })
+map("n", "<leader>fg", pick("git_files", function() return { cwd = root() } end), { desc = "Find Files (git-files)" })
+map("n", "<leader>fw", pick("grep", function() return { cwd = root() } end), { desc = "Live grep" })
+map("n", "<leader>/", pick("grep", function() return { cwd = root() } end), { desc = "Grep (Root Dir)" })
+map("n", "<leader>,", pick("buffers"), { desc = "Buffers" })
+map("n", "<leader>:", pick("command_history"), { desc = "Command History" })
+map("n", "<leader>?", pick("keymaps", { global = false }), { desc = "Buffer Keymaps (which-key)" })
 map("n", "<leader>E", "<cmd>NvimTreeToggle<CR>", { desc = "Explorer (cwd)" })
-map("n", "<leader>fb", telescope "buffers", { desc = "Buffers" })
-map("n", "<leader>fB", telescope("buffers", { show_all = true }), { desc = "Buffers (all)" })
-map("n", "<leader>fr", telescope "oldfiles", { desc = "Recent" })
-map("n", "<leader>fR", telescope "oldfiles", { desc = "Recent (cwd)" })
-map("n", "<leader>fh", telescope "help_tags", { desc = "Help Pages" })
-map("n", "<leader>fk", telescope "keymaps", { desc = "Keymaps" })
-map("n", "<leader>fc", telescope("find_files", { cwd = vim.fn.stdpath "config" }), { desc = "Find Config File" })
+map("n", "<leader>fb", pick("buffers"), { desc = "Buffers" })
+map("n", "<leader>fB", pick("buffers", { hidden = true, nofile = true }), { desc = "Buffers (all)" })
+map("n", "<leader>fr", pick("recent"), { desc = "Recent" })
+map("n", "<leader>fR", pick("recent", { filter = { cwd = true } }), { desc = "Recent (cwd)" })
+map("n", "<leader>fh", pick("help"), { desc = "Help Pages" })
+map("n", "<leader>fk", pick("keymaps"), { desc = "Keymaps" })
+map("n", "<leader>fc", pick("files", function() return { cwd = vim.fn.stdpath "config" } end), { desc = "Find Config File" })
+map("n", "<leader>fo", pick("recent"), { desc = "Find Oldfiles" })
+map("n", "<leader>fz", pick("lines"), { desc = "Find in Current Buffer" })
+map("n", "<leader>fa", pick("files", { hidden = true, ignored = true, follow = true }), { desc = "Find All Files" })
+map("n", "<leader>fp", pick("projects"), { desc = "Projects" })
 map("n", "<leader>fe", "<cmd>NvimTreeToggle<CR>", { desc = "Explorer (root dir)" })
 map("n", "<leader>fE", "<cmd>NvimTreeToggle<CR>", { desc = "Explorer (cwd)" })
 map("n", "<leader>e", "<cmd>NvimTreeToggle<CR>", { desc = "Explorer (root dir)" })
@@ -198,7 +217,7 @@ end, { desc = "Terminal (cwd)" })
 
 map("n", "<leader>`", "<cmd>e #<cr>", { desc = "Switch to Other Buffer" })
 map("n", "<leader>bb", "<cmd>e #<cr>", { desc = "Switch to Other Buffer" })
-map("n", "<leader>bj", telescope "buffers", { desc = "Pick Buffer" })
+map("n", "<leader>bj", pick("buffers"), { desc = "Pick Buffer" })
 map("n", "<leader>bd", function()
   vim.cmd "bdelete"
 end, { desc = "Delete Buffer" })
@@ -313,12 +332,14 @@ map("n", "<leader>cS", "<cmd>Trouble lsp toggle focus=false win.position=right<c
 map("n", "<leader>cl", "<cmd>Trouble lsp toggle focus=false win.position=right<cr>", { desc = "LSP References/Definitions/... (Trouble)" })
 map("n", "<leader>cm", "<cmd>Mason<cr>", { desc = "Mason" })
 
-map("n", "gr", "<cmd>Telescope lsp_references<CR>", { desc = "References" })
-map("n", "gI", vim.lsp.buf.implementation, { desc = "Goto Implementation" })
-map("n", "gy", vim.lsp.buf.type_definition, { desc = "Goto Type Definition" })
+map("n", "gr", pick("lsp_references"), { desc = "References" })
+map("n", "gI", pick("lsp_implementations"), { desc = "Goto Implementation" })
+map("n", "gy", pick("lsp_type_definitions"), { desc = "Goto Type Definition" })
+map("n", "gai", pick("lsp_incoming_calls"), { desc = "Calls Incoming" })
+map("n", "gao", pick("lsp_outgoing_calls"), { desc = "Calls Outgoing" })
 map("n", "gK", vim.lsp.buf.signature_help, { desc = "Signature Help" })
-map("n", "<leader>ss", "<cmd>Telescope lsp_document_symbols<CR>", { desc = "LSP Symbols" })
-map("n", "<leader>sS", "<cmd>Telescope lsp_workspace_symbols<CR>", { desc = "LSP Workspace Symbols" })
+map("n", "<leader>ss", pick("lsp_symbols"), { desc = "LSP Symbols" })
+map("n", "<leader>sS", pick("lsp_workspace_symbols"), { desc = "LSP Workspace Symbols" })
 
 -- code lens + source action
 map({ "n", "v", "x" }, "<leader>cc", function()
@@ -387,12 +408,13 @@ map({ "n", "x", "o" }, "[A", ts_move("goto_previous_end", "@parameter.inner"), {
 
 map("n", "<leader>gg", "<cmd>LazyGit<CR>", { desc = "Lazygit (Root Dir)" })
 map("n", "<leader>gG", "<cmd>LazyGit<CR>", { desc = "Lazygit (cwd)" })
-map("n", "<leader>gL", telescope "git_commits", { desc = "Git Log (cwd)" })
-map("n", "<leader>gl", telescope "git_commits", { desc = "Git Log" })
-map("n", "<leader>gf", telescope "git_bcommits", { desc = "Git Current File History" })
-map("n", "<leader>gb", telescope "git_bcommits", { desc = "Git Blame Line" })
-map("n", "<leader>gs", "<cmd>LazyGit<CR>", { desc = "Git Status" })
-map("n", "<leader>gS", "<cmd>LazyGit<CR>", { desc = "Git Stash" })
+map("n", "<leader>gL", pick("git_log"), { desc = "Git Log (cwd)" })
+map("n", "<leader>gl", pick("git_log", function() return { cwd = root() } end), { desc = "Git Log" })
+map("n", "<leader>gf", pick("git_log_file"), { desc = "Git Current File History" })
+map("n", "<leader>gb", pick("git_log_line"), { desc = "Git Blame Line" })
+map("n", "<leader>gs", pick("git_status"), { desc = "Git Status" })
+map("n", "<leader>gt", pick("git_status"), { desc = "Git Status" })
+map("n", "<leader>gS", pick("git_stash"), { desc = "Git Stash" })
 map("n", "<leader>ghb", function()
   require("gitsigns").toggle_current_line_blame()
 end, { desc = "Toggle Line Blame" })
@@ -444,82 +466,50 @@ end, { desc = "Toggle Git Signs" })
 
 ------------------------------- search (LazyVim <leader>s group) -------------------------------
 
-map("n", "<leader>s\"", telescope "registers", { desc = "Registers" })
-map("n", "<leader>s/", telescope "search_history", { desc = "Search History" })
+map("n", "<leader>s\"", pick("registers"), { desc = "Registers" })
+map("n", "<leader>s/", pick("search_history"), { desc = "Search History" })
+map("n", "<leader>sB", pick("grep_buffers"), { desc = "Grep Open Buffers" })
+map("n", "<leader>sb", pick("lines"), { desc = "Buffer Lines" })
+map("n", "<leader>sd", pick("diagnostics"), { desc = "Diagnostics" })
+map("n", "<leader>sm", pick("marks"), { desc = "Marks" })
+map("n", "<leader>ma", pick("marks"), { desc = "Marks" })
+map("n", "<leader>st", pick_todo(), { desc = "Todo" })
+map("n", "<leader>sC", pick("commands"), { desc = "Commands" })
+map("n", "<leader>sD", pick("diagnostics_buffer"), { desc = "Buffer Diagnostics" })
+map("n", "<leader>sG", pick("grep", function() return { cwd = vim.fn.getcwd() } end), { desc = "Grep (cwd)" })
+map("n", "<leader>sH", pick("highlights"), { desc = "Highlights" })
+map("n", "<leader>sM", pick("man"), { desc = "Man Pages" })
+map("n", "<leader>sR", pick("resume"), { desc = "Resume" })
+map("n", "<leader>sT", pick_todo { keywords = { "TODO", "FIX", "FIXME" } }, { desc = "Todo/Fix/Fixme" })
 map(
-  "n",
-  "<leader>sB",
-  function()
-    local dirs = {}
-    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-      if vim.bo[buf].buflisted and vim.api.nvim_buf_get_name(buf) ~= "" then
-        dirs[#dirs + 1] = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(buf), ":h")
-      end
-    end
-    require("telescope.builtin").live_grep { search_dirs = dirs }
-  end,
-  { desc = "Grep Open Buffers" }
+  { "n", "x" },
+  "<leader>sW",
+  pick("grep_word", function() return { cwd = vim.fn.getcwd() } end),
+  { desc = "Visual selection or word (cwd)" }
 )
-map("n", "<leader>sb", telescope "current_buffer_fuzzy_find", { desc = "Buffer Lines" })
-map("n", "<leader>sd", telescope "diagnostics", { desc = "Diagnostics" })
-map("n", "<leader>sm", telescope "marks", { desc = "Marks" })
-map("n", "<leader>st", "<cmd>TodoTelescope<cr>", { desc = "Todo" })
-map("n", "<leader>sC", telescope "commands", { desc = "Commands" })
-map("n", "<leader>sD", function()
-  require("telescope.builtin").diagnostics { bufnr = 0 }
-end, { desc = "Buffer Diagnostics" })
-map("n", "<leader>sG", function()
-  require("telescope.builtin").live_grep { search_dirs = { vim.fn.getcwd() } }
-end, { desc = "Grep (cwd)" })
-map("n", "<leader>sH", telescope "highlights", { desc = "Highlights" })
-map("n", "<leader>sM", telescope "man_pages", { desc = "Man Pages" })
-map("n", "<leader>sR", telescope "resume", { desc = "Resume" })
-map("n", "<leader>sT", "<cmd>TodoTelescope<cr>", { desc = "Todo/Fix/Fixme" })
-map("n", "<leader>sW", function()
-  require("telescope.builtin").grep_string { search_dirs = { vim.fn.getcwd() } }
-end, { desc = "Visual selection or word (cwd)" })
-map("n", "<leader>sa", function()
-  local entries = {}
-  for _, au in ipairs(vim.api.nvim_get_autocmds {}) do
-    local events = type(au.event) == "table" and table.concat(au.event, ",") or au.event
-    entries[#entries + 1] = string.format("%s  %s  %s", events, au.group_name or "", au.pattern or "")
-  end
-  local pickers = require "telescope.pickers"
-  local finders = require "telescope.finders"
-  local conf = require("telescope.config").values
-  pickers.new({}, {
-    prompt_title = "Autocmds",
-    finder = finders.new_table { results = entries },
-    sorter = conf.generic_sorter {},
-  }):find()
-end, { desc = "Autocmds" })
-map("n", "<leader>sc", telescope "command_history", { desc = "Command History" })
-map("n", "<leader>sg", function()
-  require("telescope.builtin").live_grep { search_dirs = { root() } }
-end, { desc = "Grep (Root Dir)" })
-map("n", "<leader>sh", telescope "help_tags", { desc = "Help Pages" })
-map("n", "<leader>si", telescope "symbols", { desc = "Icons" })
-map("n", "<leader>sj", telescope "jumplist", { desc = "Jumps" })
-map("n", "<leader>sk", telescope "keymaps", { desc = "Keymaps" })
-map("n", "<leader>sl", telescope "loclist", { desc = "Location List" })
-map("n", "<leader>sp", telescope("find_files", { cwd = vim.fn.stdpath "config" }), { desc = "Search for Plugin Spec" })
-map("n", "<leader>sq", telescope "quickfix", { desc = "Quickfix List" })
+map("n", "<leader>sa", pick("autocmds"), { desc = "Autocmds" })
+map("n", "<leader>sc", pick("command_history"), { desc = "Command History" })
+map("n", "<leader>sg", pick("grep", function() return { cwd = root() } end), { desc = "Grep (Root Dir)" })
+map("n", "<leader>sh", pick("help"), { desc = "Help Pages" })
+map("n", "<leader>si", pick("icons"), { desc = "Icons" })
+map("n", "<leader>sj", pick("jumps"), { desc = "Jumps" })
+map("n", "<leader>sk", pick("keymaps"), { desc = "Keymaps" })
+map("n", "<leader>sl", pick("loclist"), { desc = "Location List" })
+map("n", "<leader>sp", pick("lazy"), { desc = "Search for Plugin Spec" })
+map("n", "<leader>sq", pick("qflist"), { desc = "Quickfix List" })
 map("n", "<leader>sr", function()
   require("grug-far").open { prefills = { search = vim.fn.expand "<cword>" } }
 end, { desc = "Search and Replace" })
-map("n", "<leader>su", "<cmd>UndotreeToggle<cr>", { desc = "Undotree" })
-map("n", "<leader>sw", function()
-  require("telescope.builtin").grep_string { search_dirs = { root() } }
-end, { desc = "Visual selection or word (Root Dir)" })
-map("n", "<leader>s.", telescope "oldfiles", { desc = "Recent files" })
+map("n", "<leader>su", pick("undo"), { desc = "Undotree" })
+map(
+  { "n", "x" },
+  "<leader>sw",
+  pick("grep_word", function() return { cwd = root() } end),
+  { desc = "Visual selection or word (Root Dir)" }
+)
+map("n", "<leader>s.", pick("recent"), { desc = "Recent files" })
 
 -- visual mode variants
-map("v", "<leader>sw", function()
-  require("telescope.builtin").grep_string { search_dirs = { root() } }
-end, { desc = "Visual selection or word (Root Dir)" })
-map("v", "<leader>sW", function()
-  require("telescope.builtin").grep_string { search_dirs = { vim.fn.getcwd() } }
-end, { desc = "Visual selection or word (cwd)" })
 map("v", "<leader>sr", function()
   require("grug-far").with_visual_selection()
 end, { desc = "Search and Replace" })
@@ -604,7 +594,7 @@ map("n", "<leader>uI", function()
   vim.treesitter.inspect_tree()
   vim.api.nvim_input "I"
 end, { desc = "Inspect Tree" })
-map("n", "<leader>uC", telescope "colorscheme", { desc = "Colorschemes" })
+map("n", "<leader>uC", pick("colorschemes"), { desc = "Colorschemes" })
 
 -- NvChad defaults that conflict with LazyVim muscle memory
 map("n", "<leader>n", "<cmd>messages<cr>", { desc = "Notification History" })

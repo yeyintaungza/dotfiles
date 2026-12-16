@@ -119,6 +119,22 @@ return {
     config = true,
   },
 
+  -- fuzzy picker matching LazyVim's snacks.picker setup
+  {
+    "folke/snacks.nvim",
+    lazy = true,
+    opts = {
+      picker = {
+        enabled = true,
+        sources = {
+          explorer = {
+            layout = { layout = { position = "right" } },
+          },
+        },
+      },
+    },
+  },
+
   -- LazyVim core plugins, so the keybindings behave the same
   {
     "folke/flash.nvim",
