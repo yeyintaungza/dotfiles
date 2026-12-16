@@ -1,5 +1,10 @@
 require "nvchad.mappings"
 
+-- NvChad maps <leader>b to :enew. LazyVim does not, and having it makes every
+-- <leader>b* mapping ambiguous: if you pause after <leader>b it fires :enew
+-- instead of opening which-key / the picker.
+pcall(vim.keymap.del, "n", "<leader>b")
+
 -- LazyVim-compatible mappings.
 -- Ported from LazyVim core (lua/lazyvim/config/keymaps.lua) and from the
 -- user's LazyVim config (~/.config/nvim/lua/config/settings.lua), so muscle
