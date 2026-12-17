@@ -1,16 +1,12 @@
 return {
   {
-    "navarasu/onedark.nvim",
-    priority = 1000,
-    config = function()
-      require("onedark").setup({ style = "deep" })
-    end,
+    "tiagovla/tokyodark.nvim",
   },
 
   {
     "LazyVim/LazyVim",
     opts = {
-      colorscheme = "onedark",
+      colorscheme = "tokyodark",
     },
   },
 }

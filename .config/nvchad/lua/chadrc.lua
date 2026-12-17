@@ -7,7 +7,7 @@ local M = {}
 
 M.base46 = {
   -- matches the kanagawa theme used in the LazyVim config
-  theme = "onedark",
+  theme = "tokyodark",
 
   hl_override = {
     Comment = { italic = true },
