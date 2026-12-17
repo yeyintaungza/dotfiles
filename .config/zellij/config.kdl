@@ -251,6 +251,14 @@ themes {
             emphasis_2 255 160 102
             emphasis_3 255 160 102
         }
+        frame_unselected {
+            base 84 84 109
+            background 0
+            emphasis_0 84 84 109
+            emphasis_1 84 84 109
+            emphasis_2 84 84 109
+            emphasis_3 84 84 109
+        }
         exit_code_success {
             base 152 187 108
             background 0
