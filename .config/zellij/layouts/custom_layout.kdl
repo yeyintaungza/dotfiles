@@ -2,11 +2,11 @@ layout {
     pane size=1 borderless=true {
         plugin location="https://github.com/dj95/zjstatus/releases/latest/download/zjstatus.wasm" {
             // ─── Layout ───────────────────────────────────────────
-            // Left:  [MODE]  tab  tab  tab
-            // Right: session  HH:MM
-            format_left   "{mode} #[fg=#363646]│#[fg=default] {tabs}"
+            // Left:  (MODE) ( Tab #1 ) ( Tab #2 )
+            // Right: session
+            format_left   "{mode} {tabs}"
             format_center ""
-            format_right  "#[fg=#727169]{session} {datetime}"
+            format_right  "#[fg=#727169]{session}"
             format_space  " "
             format_hide_on_overlength "true"
             format_precedence "crl"
@@ -14,39 +14,36 @@ layout {
             border_enabled "false"
             hide_frame_for_single_pane "true"
             pane_frame_style "full"
-            datetime "#[fg=#938AA9]{format}"
-            datetime_format "%H:%M"
-            datetime_timezone "Asia/Yangon"
 
-            // ─── Modes (solid pills) ──────────────────────────────
+            // ─── Modes (rounded pills) ────────────────────────────
             // Home mode (locked) stays low-key; active modes light up.
-            mode_normal       "#[bg=#7E9CD8,fg=#1F1F28,bold] NOR "
-            mode_locked       "#[bg=#2A2A37,fg=#727169,bold] LOC "
-            mode_resize       "#[bg=#2A2A37,fg=#98BB6C,bold] RSZ "
-            mode_pane         "#[bg=#2A2A37,fg=#C8C093,bold] PNE "
-            mode_tab          "#[bg=#2A2A37,fg=#C8C093,bold] TAB "
-            mode_scroll       "#[bg=#2A2A37,fg=#7FB4CA,bold] SCR "
-            mode_enter_search "#[bg=#2A2A37,fg=#7FB4CA,bold] SEA "
-            mode_search       "#[bg=#2A2A37,fg=#7FB4CA,bold] SEA "
-            mode_rename_tab   "#[bg=#E6C384,fg=#1F1F28,bold] REN "
-            mode_rename_pane  "#[bg=#E6C384,fg=#1F1F28,bold] REN "
-            mode_session      "#[bg=#957FB8,fg=#1F1F28,bold] SES "
-            mode_move         "#[bg=#2A2A37,fg=#C8C093,bold] MOV "
-            mode_prompt       "#[bg=#2A2A37,fg=#E6C384,bold] PRM "
-            mode_tmux         "#[bg=#2A2A37,fg=#727169,bold] TMX "
+            mode_locked       "#[fg=#2A2A37,bg=#1F1F28]#[bg=#2A2A37,fg=#727169,bold] LOC #[fg=#2A2A37,bg=#1F1F28]"
+            mode_normal       "#[fg=#7E9CD8,bg=#1F1F28]#[bg=#7E9CD8,fg=#1F1F28,bold] NOR #[fg=#7E9CD8,bg=#1F1F28]"
+            mode_resize       "#[fg=#2A2A37,bg=#1F1F28]#[bg=#2A2A37,fg=#98BB6C,bold] RSZ #[fg=#2A2A37,bg=#1F1F28]"
+            mode_pane         "#[fg=#2A2A37,bg=#1F1F28]#[bg=#2A2A37,fg=#C8C093,bold] PNE #[fg=#2A2A37,bg=#1F1F28]"
+            mode_tab          "#[fg=#2A2A37,bg=#1F1F28]#[bg=#2A2A37,fg=#C8C093,bold] TAB #[fg=#2A2A37,bg=#1F1F28]"
+            mode_scroll       "#[fg=#2A2A37,bg=#1F1F28]#[bg=#2A2A37,fg=#7FB4CA,bold] SCR #[fg=#2A2A37,bg=#1F1F28]"
+            mode_enter_search "#[fg=#2A2A37,bg=#1F1F28]#[bg=#2A2A37,fg=#7FB4CA,bold] SEA #[fg=#2A2A37,bg=#1F1F28]"
+            mode_search       "#[fg=#2A2A37,bg=#1F1F28]#[bg=#2A2A37,fg=#7FB4CA,bold] SEA #[fg=#2A2A37,bg=#1F1F28]"
+            mode_rename_tab   "#[fg=#E6C384,bg=#1F1F28]#[bg=#E6C384,fg=#1F1F28,bold] REN #[fg=#E6C384,bg=#1F1F28]"
+            mode_rename_pane  "#[fg=#E6C384,bg=#1F1F28]#[bg=#E6C384,fg=#1F1F28,bold] REN #[fg=#E6C384,bg=#1F1F28]"
+            mode_session      "#[fg=#957FB8,bg=#1F1F28]#[bg=#957FB8,fg=#1F1F28,bold] SES #[fg=#957FB8,bg=#1F1F28]"
+            mode_move         "#[fg=#2A2A37,bg=#1F1F28]#[bg=#2A2A37,fg=#C8C093,bold] MOV #[fg=#2A2A37,bg=#1F1F28]"
+            mode_prompt       "#[fg=#2A2A37,bg=#1F1F28]#[bg=#2A2A37,fg=#E6C384,bold] PRM #[fg=#2A2A37,bg=#1F1F28]"
+            mode_tmux         "#[fg=#2A2A37,bg=#1F1F28]#[bg=#2A2A37,fg=#727169,bold] TMX #[fg=#2A2A37,bg=#1F1F28]"
 
-            // ─── Tabs ─────────────────────────────────────────────
-            // Inactive tabs are muted names. The active tab is a raised
-            // pill with a blue accent bar on its left edge.
-            tab_normal            "#[fg=#727169] {name} "
-            tab_normal_fullscreen "#[fg=#727169] {name} "
-            tab_normal_sync       "#[fg=#727169] {name} "
+            // ─── Tabs (rounded pills) ─────────────────────────────
+            // Inactive tabs are quiet neutral pills; the active tab is a
+            // deep wave-blue pill with bright bold text.
+            tab_normal            "#[fg=#2A2A37,bg=#1F1F28]#[bg=#2A2A37,fg=#C8C093] {name} #[fg=#2A2A37,bg=#1F1F28]"
+            tab_normal_fullscreen "#[fg=#2A2A37,bg=#1F1F28]#[bg=#2A2A37,fg=#C8C093] {name} #[fg=#2A2A37,bg=#1F1F28]"
+            tab_normal_sync       "#[fg=#2A2A37,bg=#1F1F28]#[bg=#2A2A37,fg=#C8C093] {name} #[fg=#2A2A37,bg=#1F1F28]"
 
-            tab_active            "#[bg=#363646] #[bg=#363646,fg=#7E9CD8,bold]▍#[bg=#363646,fg=#DCD7BA,bold] {name} "
-            tab_active_fullscreen "#[bg=#363646] #[bg=#363646,fg=#7E9CD8,bold]▍#[bg=#363646,fg=#DCD7BA,bold] {name} "
-            tab_active_sync       "#[bg=#363646] #[bg=#363646,fg=#7E9CD8,bold]▍#[bg=#363646,fg=#DCD7BA,bold] {name} "
+            tab_active            "#[fg=#2D4F67,bg=#1F1F28]#[bg=#2D4F67,fg=#DCD7BA,bold] {name} #[fg=#2D4F67,bg=#1F1F28]"
+            tab_active_fullscreen "#[fg=#2D4F67,bg=#1F1F28]#[bg=#2D4F67,fg=#DCD7BA,bold] {name} #[fg=#2D4F67,bg=#1F1F28]"
+            tab_active_sync       "#[fg=#2D4F67,bg=#1F1F28]#[bg=#2D4F67,fg=#DCD7BA,bold] {name} #[fg=#2D4F67,bg=#1F1F28]"
 
-            tab_separator ""
+            tab_separator " "
 
             // ─── Indicators ───────────────────────────────────────
             tab_sync_indicator       " ↔"
