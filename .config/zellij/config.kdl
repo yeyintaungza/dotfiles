@@ -1,7 +1,22 @@
-theme "kanagawa"
+theme "kanagawa-wave"
 default_mode "locked"
 default_layout "custom_layout"
 show_startup_tips false
+show_release_notes false
+copy_command "pbcopy"
+
+// ─── Appearance ───────────────────────────────────────────────
+pane_frames true
+pane_frame_style "full"
+
+ui {
+    pane_frames {
+        rounded_corners true
+        hide_session_name true
+        border_style "single"
+        floating_border_rounded_corners true
+    }
+}
 
 keybinds clear-defaults=true {
 
@@ -19,7 +34,7 @@ keybinds clear-defaults=true {
         bind "Ctrl Shift l" { NewPane "right"; }
 
         // Pane / tab actions
-        bind "Ctrl f"       { ToggleFocusFullscreen; }
+        bind "Ctrl Shift f" { ToggleFocusFullscreen; }
         bind "Ctrl q"       { CloseFocus; }
         bind "Ctrl Shift q" { CloseTab; }
 
@@ -130,10 +145,157 @@ plugins {
     }
 }
 
-load_plugins {
-    "file:/Users/zacompany/.dotfiles/.config/zellij/plugins/zjstatus.wasm"
-}
-
 web_client {
     font "monospace"
+}
+
+// ─── Theme: Kanagawa Wave (matches Ghostty's "Kanagawa Wave") ─
+// Same palette as the bundled `kanagawa` theme, but with Ghostty's
+// background (#1F1F28) so the bar/frames blend into the terminal,
+// blue focus frames, and a wave-blue selection instead of grey.
+themes {
+    kanagawa-wave {
+        text_unselected {
+            base 220 215 186
+            background 31 31 40
+            emphasis_0 255 160 102
+            emphasis_1 126 156 216
+            emphasis_2 152 187 108
+            emphasis_3 149 127 184
+        }
+        text_selected {
+            base 220 215 186
+            background 45 79 103
+            emphasis_0 255 160 102
+            emphasis_1 127 180 202
+            emphasis_2 152 187 108
+            emphasis_3 184 180 208
+        }
+        ribbon_selected {
+            base 31 31 40
+            background 126 156 216
+            emphasis_0 255 160 102
+            emphasis_1 127 180 202
+            emphasis_2 152 187 108
+            emphasis_3 149 127 184
+        }
+        ribbon_unselected {
+            base 31 31 40
+            background 220 215 186
+            emphasis_0 195 64 67
+            emphasis_1 114 113 105
+            emphasis_2 126 156 216
+            emphasis_3 149 127 184
+        }
+        ribbon_hover {
+            base 31 31 40
+            background 220 215 186
+            emphasis_0 195 64 67
+            emphasis_1 114 113 105
+            emphasis_2 126 156 216
+            emphasis_3 149 127 184
+        }
+        table_title {
+            base 126 156 216
+            background 31 31 40
+            emphasis_0 255 160 102
+            emphasis_1 127 180 202
+            emphasis_2 152 187 108
+            emphasis_3 149 127 184
+        }
+        table_cell_selected {
+            base 220 215 186
+            background 45 79 103
+            emphasis_0 255 160 102
+            emphasis_1 127 180 202
+            emphasis_2 152 187 108
+            emphasis_3 184 180 208
+        }
+        table_cell_unselected {
+            base 220 215 186
+            background 31 31 40
+            emphasis_0 255 160 102
+            emphasis_1 126 156 216
+            emphasis_2 152 187 108
+            emphasis_3 149 127 184
+        }
+        list_selected {
+            base 220 215 186
+            background 45 79 103
+            emphasis_0 255 160 102
+            emphasis_1 127 180 202
+            emphasis_2 152 187 108
+            emphasis_3 184 180 208
+        }
+        list_unselected {
+            base 220 215 186
+            background 31 31 40
+            emphasis_0 255 160 102
+            emphasis_1 126 156 216
+            emphasis_2 152 187 108
+            emphasis_3 149 127 184
+        }
+        frame_selected {
+            base 126 156 216
+            background 0
+            emphasis_0 255 160 102
+            emphasis_1 127 180 202
+            emphasis_2 149 127 184
+            emphasis_3 149 127 184
+        }
+        frame_highlight {
+            base 255 160 102
+            background 0
+            emphasis_0 149 127 184
+            emphasis_1 255 160 102
+            emphasis_2 255 160 102
+            emphasis_3 255 160 102
+        }
+        exit_code_success {
+            base 152 187 108
+            background 0
+            emphasis_0 127 180 202
+            emphasis_1 31 31 40
+            emphasis_2 149 127 184
+            emphasis_3 126 156 216
+        }
+        exit_code_error {
+            base 195 64 67
+            background 0
+            emphasis_0 255 158 59
+            emphasis_1 255 160 102
+            emphasis_2 149 127 184
+            emphasis_3 127 180 202
+        }
+        multiplayer_user_colors {
+            player_1 149 127 184
+            player_2 126 156 216
+            player_3 118 148 106
+            player_4 255 158 59
+            player_5 127 180 202
+            player_6 152 187 108
+            player_7 195 64 67
+            player_8 230 195 132
+            player_9 192 163 110
+            player_10 209 145 180
+        }
+        terminal_colors {
+            black 9 6 24
+            red 195 64 67
+            green 118 148 106
+            yellow 192 163 110
+            blue 126 156 216
+            magenta 149 127 184
+            cyan 106 149 137
+            white 200 192 147
+            bright_black 114 113 105
+            bright_red 232 36 36
+            bright_green 152 187 108
+            bright_yellow 230 195 132
+            bright_blue 127 180 202
+            bright_magenta 147 138 169
+            bright_cyan 122 168 159
+            bright_white 220 215 186
+        }
+    }
 }

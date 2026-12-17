@@ -1,53 +1,59 @@
 layout {
     pane size=1 borderless=true {
-        plugin location="file:~/.dotfiles/.config/zellij/plugins/zjstatus.wasm" {
-            format_left   "{mode}  {tabs}"
+        plugin location="https://github.com/dj95/zjstatus/releases/latest/download/zjstatus.wasm" {
+            // ─── Layout ───────────────────────────────────────────
+            // Left:  [MODE]  tab  tab  tab
+            // Right: session  HH:MM
+            format_left   "{mode} #[fg=#363646]│#[fg=default] {tabs}"
             format_center ""
-            format_right  "{session}"
+            format_right  "#[fg=#727169]{session} {datetime}"
             format_space  " "
             format_hide_on_overlength "true"
             format_precedence "crl"
 
             border_enabled "false"
+            hide_frame_for_single_pane "true"
+            pane_frame_style "full"
+            datetime "#[fg=#938AA9]{format}"
+            datetime_format "%H:%M"
+            datetime_timezone "Asia/Yangon"
 
-            // ─── Modes ────────────────────────────────────────────
-
-            mode_normal       "#[fg=#eeeeee,bold]NOR"
-            mode_locked       "#[fg=#666666,bold]LOC"
-            mode_resize       "#[fg=#d0d0d0,bold]RSZ"
-            mode_pane         "#[fg=#b8b8b8,bold]PNE"
-            mode_tab          "#[fg=#c8c8c8,bold]TAB"
-            mode_scroll       "#[fg=#b0b0b0,bold]SCR"
-            mode_enter_search "#[fg=#c0c0c0,bold]SEA"
-            mode_search       "#[fg=#c0c0c0,bold]SEA"
-            mode_rename_tab   "#[fg=#c8c8c8,bold]REN"
-            mode_rename_pane  "#[fg=#b8b8b8,bold]REN"
-            mode_session      "#[fg=#d0d0d0,bold]SES"
-            mode_move         "#[fg=#b8b8b8,bold]MOV"
-            mode_prompt       "#[fg=#c0c0c0,bold]PRM"
-            mode_tmux         "#[fg=#a8a8a8,bold]TMX"
+            // ─── Modes (solid pills) ──────────────────────────────
+            // Home mode (locked) stays low-key; active modes light up.
+            mode_normal       "#[bg=#7E9CD8,fg=#1F1F28,bold] NOR "
+            mode_locked       "#[bg=#2A2A37,fg=#727169,bold] LOC "
+            mode_resize       "#[bg=#2A2A37,fg=#98BB6C,bold] RSZ "
+            mode_pane         "#[bg=#2A2A37,fg=#C8C093,bold] PNE "
+            mode_tab          "#[bg=#2A2A37,fg=#C8C093,bold] TAB "
+            mode_scroll       "#[bg=#2A2A37,fg=#7FB4CA,bold] SCR "
+            mode_enter_search "#[bg=#2A2A37,fg=#7FB4CA,bold] SEA "
+            mode_search       "#[bg=#2A2A37,fg=#7FB4CA,bold] SEA "
+            mode_rename_tab   "#[bg=#E6C384,fg=#1F1F28,bold] REN "
+            mode_rename_pane  "#[bg=#E6C384,fg=#1F1F28,bold] REN "
+            mode_session      "#[bg=#957FB8,fg=#1F1F28,bold] SES "
+            mode_move         "#[bg=#2A2A37,fg=#C8C093,bold] MOV "
+            mode_prompt       "#[bg=#2A2A37,fg=#E6C384,bold] PRM "
+            mode_tmux         "#[bg=#2A2A37,fg=#727169,bold] TMX "
 
             // ─── Tabs ─────────────────────────────────────────────
+            // Inactive tabs are muted names. The active tab is a raised
+            // pill with a blue accent bar on its left edge.
+            tab_normal            "#[fg=#727169] {name} "
+            tab_normal_fullscreen "#[fg=#727169] {name} "
+            tab_normal_sync       "#[fg=#727169] {name} "
 
-            tab_normal            "#[fg=#666666]{name}"
-            tab_normal_fullscreen "#[fg=#666666]{name}"
-            tab_normal_sync       "#[fg=#666666]{name}"
+            tab_active            "#[bg=#363646] #[bg=#363646,fg=#7E9CD8,bold]▍#[bg=#363646,fg=#DCD7BA,bold] {name} "
+            tab_active_fullscreen "#[bg=#363646] #[bg=#363646,fg=#7E9CD8,bold]▍#[bg=#363646,fg=#DCD7BA,bold] {name} "
+            tab_active_sync       "#[bg=#363646] #[bg=#363646,fg=#7E9CD8,bold]▍#[bg=#363646,fg=#DCD7BA,bold] {name} "
 
-            tab_active            "#[fg=#eeeeee,bold]{name}"
-            tab_active_fullscreen "#[fg=#eeeeee,bold]{name}"
-            tab_active_sync       "#[fg=#eeeeee,bold]{name}"
-
-            tab_separator "  "
+            tab_separator ""
 
             // ─── Indicators ───────────────────────────────────────
-
             tab_sync_indicator       " ↔"
             tab_fullscreen_indicator " ⛶"
             tab_floating_indicator   " ◇"
-
-            datetime ""
         }
     }
 
-    pane
+    pane name=""
 }
