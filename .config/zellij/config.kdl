@@ -61,6 +61,19 @@ keybinds clear-defaults=true {
                 move_to_focused_tab true
             }
         }
+
+        // Session switching (without the session manager):
+        // Alt Shift [ = previous session, Alt Shift ] = next session
+        bind "Alt Shift [" {
+            Run "bash" "-c" "$HOME/.config/zellij/scripts/cycle-session.sh prev" { background true; }
+        }
+        bind "Alt Shift ]" {
+            Run "bash" "-c" "$HOME/.config/zellij/scripts/cycle-session.sh next" { background true; }
+        }
+
+        // Session manager list: Alt [ / Alt ] act as Up / Down arrows
+        bind "Alt [" { Write 27 91 65; }
+        bind "Alt ]" { Write 27 91 66; }
     }
 
     // ─── Normal ───────────────────────────────────────────────────
