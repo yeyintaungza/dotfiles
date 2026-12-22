@@ -62,9 +62,9 @@ keybinds clear-defaults=true {
             }
         }
 
-        // Session manager list: Alt [ / Alt ] act as Up / Down arrows
-        bind "Alt [" { Write 27 91 65; }
-        bind "Alt ]" { Write 27 91 66; }
+        // Session manager list: Alt p / Alt n act as Up / Down arrows
+        bind "Alt p" { Write 27 91 65; }
+        bind "Alt n" { Write 27 91 66; }
     }
 
     // ─── Normal ───────────────────────────────────────────────────
