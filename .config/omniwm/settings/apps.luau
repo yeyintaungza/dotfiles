@@ -11,12 +11,12 @@ return {
     quakeTerminal = {
         animationDuration = 0.2,
         autoHide = false,
-        backgroundBlurRadius = 100,
+        backgroundBlurRadius = 20, -- match Ghostty background-blur = true (radius 20)
         backgroundEffect = "standardBlur",
         enabled = true,
         heightPercent = 95,
         monitorMode = "focusedWindow",
-        opacity = 0.9500000000000001,
+        opacity = 0.99, -- match normal Ghostty 0.9 window + 0.9 surface opacity
         position = "center",
         provider = "ghostty",
         widthPercent = 95,
