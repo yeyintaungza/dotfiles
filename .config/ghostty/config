@@ -10,18 +10,11 @@ macos-option-as-alt = true
 macos-titlebar-style = hidden
 keybind = super+f=unbind
 
-# Custom shaders (collection from github.com/hackrdotsh/ghostty-shaders)
-custom-shader = ~/.config/ghostty/shaders/bloom.glsl
+
+# Cursor animation shader (does not recolor terminal text/background)
 custom-shader = ~/.config/ghostty/shaders/cursor_blaze.glsl
 custom-shader-animation = true
 
-# Swap or stack any of these in place of the two above:
-# custom-shader = ~/.config/ghostty/shaders/glow-rgbsplit-twitchy.glsl
-# custom-shader = ~/.config/ghostty/shaders/crt.glsl
-# custom-shader = ~/.config/ghostty/shaders/retro-terminal.glsl
-# custom-shader = ~/.config/ghostty/shaders/underwater.glsl
-# custom-shader = ~/.config/ghostty/shaders/glitchy.glsl
-# custom-shader = ~/.config/ghostty/shaders/vhs.glsl
-# custom-shader = ~/.config/ghostty/shaders/smoke-and-ghost.glsl
-# custom-shader = ~/.config/ghostty/shaders/starfield.glsl
-# custom-shader = ~/.config/ghostty/shaders/galaxy.glsl
+# Other animation-only cursor effects you can swap in:
+# custom-shader = ~/.config/ghostty/shaders/cursor_lightning.glsl
+# custom-shader = ~/.config/ghostty/shaders/smear_cursor_blocks.glsl

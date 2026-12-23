@@ -4,9 +4,13 @@ Collection from [hackrdotsh/ghostty-shaders](https://github.com/hackrdotsh/ghost
 
 Enabled in `config`:
 
-- `bloom.glsl` — soft glow around text
-- `cursor_blaze.glsl` — smooth particle trail behind the cursor
+- `cursor_blaze.glsl` — smooth particle trail behind the cursor (animation only;
+  does not recolor terminal text or background)
 
-To try another effect, swap the `custom-shader` lines in `../config` to point at
-any other `.glsl` file in this directory, then reload Ghostty
+Other animation-only cursor shaders: `cursor_lightning.glsl`,
+`smear_cursor_blocks.glsl`. The remaining shaders are visual effects that
+modify colors/background.
+
+To try another effect, swap the `custom-shader` line in `../config` to point at
+another `.glsl` file in this directory, then reload Ghostty
 (`Cmd+Shift+,`).
