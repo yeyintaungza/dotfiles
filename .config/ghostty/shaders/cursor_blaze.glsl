@@ -57,8 +57,7 @@ vec2 getRectangleCenter(vec4 rectangle) {
     return vec2(rectangle.x + (rectangle.z / 2.), rectangle.y - (rectangle.w / 2.));
 }
 
-const vec4 TRAIL_COLOR = vec4(1.0, 0.725, 0.161, 1.0); // yellow
-const vec4 TRAIL_COLOR_ACCENT = vec4(1.0, 0., 0., 1.0); // red-orange
+// Trail color comes from the terminal's default cursor color (iCursorColor).
 const float DURATION = .5;
 // Don't draw trail within that distance * cursor size.
 // This prevents trails from appearing when typing.
@@ -168,8 +167,10 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord)
 
     float sdfTrail = getSdfParallelogram(vu, v0, v1, v2, v3);
 
+    // Match the terminal's default cursor color so only the animation is added.
+    vec4 trailColor = vec4(iCursorColor, 1.0);
     vec4 newColor = fragColor;
-    newColor = mix(newColor, TRAIL_COLOR_ACCENT, 1.0 - smoothstep(sdfTrail, -0.01, 0.001));
-    newColor = mix(newColor, TRAIL_COLOR, 1.0 - smoothstep(0.0, aaWidth, sdfTrail));
+    newColor = mix(newColor, trailColor, 1.0 - smoothstep(sdfTrail, -0.01, 0.001));
+    newColor = mix(newColor, trailColor, 1.0 - smoothstep(0.0, aaWidth, sdfTrail));
     fragColor = mix(fragColor, newColor, 1.0 - alphaModifier);
 }
