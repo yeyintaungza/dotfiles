@@ -16,7 +16,7 @@ return {
         enabled = true,
         heightPercent = 95,
         monitorMode = "focusedWindow",
-        opacity = 0.99, -- match normal Ghostty 0.9 window + 0.9 surface opacity
+        opacity = 0.9, -- match normal Ghostty background-opacity = 0.9
         position = "center",
         provider = "ghostty",
         widthPercent = 95,
