@@ -5,8 +5,8 @@ Collection from [hackrdotsh/ghostty-shaders](https://github.com/hackrdotsh/ghost
 Enabled in `config`:
 
 - `cursor_blaze.glsl` — smooth particle trail behind the cursor (animation only;
-  does not recolor terminal text or background, and uses the terminal's
-  default cursor color)
+  does not recolor terminal text or background, uses the terminal's
+  default cursor color, and draws no outer glow)
 
 Other animation-only cursor shaders: `cursor_lightning.glsl`,
 `smear_cursor_blocks.glsl`. The remaining shaders are visual effects that

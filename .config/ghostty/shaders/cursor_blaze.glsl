@@ -168,9 +168,9 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord)
     float sdfTrail = getSdfParallelogram(vu, v0, v1, v2, v3);
 
     // Match the terminal's default cursor color so only the animation is added.
+    // Draw only the solid trail (no outer halo/glow).
     vec4 trailColor = vec4(iCursorColor, 1.0);
     vec4 newColor = fragColor;
-    newColor = mix(newColor, trailColor, 1.0 - smoothstep(sdfTrail, -0.01, 0.001));
     newColor = mix(newColor, trailColor, 1.0 - smoothstep(0.0, aaWidth, sdfTrail));
     fragColor = mix(fragColor, newColor, 1.0 - alphaModifier);
 }
