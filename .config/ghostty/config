@@ -1,13 +1,27 @@
-font-family = "JetBrainsMono Nerd Font Mono"
-theme = "TokyoNight Night"
-window-decoration = true
-background-opacity = 0.9
-background-blur = true
+font-family = "JetBrainsMono Nerd Font" 
+theme = "Kanagawa Wave" 
 font-size = 12
-font-family = "JetBrainsMono Nerd Font"
-window-padding-x = 0
-window-padding-y = 0
-macos-option-as-alt = true
+window-decoration = true 
+background-opacity = 0.9 
+background-blur = true
+window-padding-x = 0 
+window-padding-y = 0 
+macos-option-as-alt = true 
 macos-titlebar-style = hidden
 keybind = super+f=unbind
-keybind = super+n=unbind
+
+# Custom shaders (collection from github.com/hackrdotsh/ghostty-shaders)
+custom-shader = ~/.config/ghostty/shaders/bloom.glsl
+custom-shader = ~/.config/ghostty/shaders/cursor_blaze.glsl
+custom-shader-animation = true
+
+# Swap or stack any of these in place of the two above:
+# custom-shader = ~/.config/ghostty/shaders/glow-rgbsplit-twitchy.glsl
+# custom-shader = ~/.config/ghostty/shaders/crt.glsl
+# custom-shader = ~/.config/ghostty/shaders/retro-terminal.glsl
+# custom-shader = ~/.config/ghostty/shaders/underwater.glsl
+# custom-shader = ~/.config/ghostty/shaders/glitchy.glsl
+# custom-shader = ~/.config/ghostty/shaders/vhs.glsl
+# custom-shader = ~/.config/ghostty/shaders/smoke-and-ghost.glsl
+# custom-shader = ~/.config/ghostty/shaders/starfield.glsl
+# custom-shader = ~/.config/ghostty/shaders/galaxy.glsl
