@@ -25,17 +25,11 @@ nnoremap <S-H> :action PreviousTab<CR>
 " Use <Space> as <Leader>
 let mapleader = " "
 
-# flash.nvim in vim
-nmap s <Action>(flash.search)
-xmap s <Action>(flash.search)
-
 " close other tabs
 nnoremap <leader>bo :tabonly<CR>
+" Close current tab
+nnoremap <leader>bd :action CloseContent<CR>
 
-" Fuzzier mappings : need to install fuzzier
-map <Leader>ff <action>(com.mituuz.fuzzier.Fuzzier)
-map <Leader>mf <action>(com.mituuz.fuzzier.FuzzyMover)
-map <Leader>gf <action>(com.mituuz.fuzzier.FuzzierVCS)
 
 " code actions
 map <Leader>ca <action>(ShowIntentionActions)
